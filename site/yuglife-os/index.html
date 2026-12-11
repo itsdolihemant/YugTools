@@ -62,5 +62,14 @@
 </main>
 
 <script src="app.js"></script>
+<script>
+/* Notice text updated for the current engines (no key needed; Gemini optional). */
+try{
+  if(window.I18N){
+    if(I18N.en) I18N.en.fu="Before you start: your notes, calculator and chat history stay on this phone. For general questions the app uses free web search (Jina Reader and DuckDuckGo) and shows you the results; if you add your own Gemini key in the menu, those questions go to Google Gemini instead. Weather, rates and news come from free public services (Open-Meteo, gold-api, Times of India). Messages that look private (OTP, password, PIN, long numbers) are never sent. Please do not type private details.";
+    if(I18N.hi) I18N.hi.fu="शुरू करने से पहले: आपके नोट्स, कैलकुलेटर और चैट इतिहास इसी फ़ोन पर रहते हैं। सामान्य सवालों के लिए ऐप मुफ़्त वेब सर्च (Jina Reader और DuckDuckGo) इस्तेमाल करता है और नतीजे दिखाता है; मेन्यू में अपनी Gemini कुंजी डालने पर वे सवाल Google Gemini को जाएँगे। मौसम, रेट और खबरें मुफ़्त सार्वजनिक सेवाओं (Open-Meteo, gold-api, Times of India) से आती हैं। OTP, पासवर्ड, PIN या लंबे नंबर जैसे निजी संदेश कभी नहीं भेजे जाते। कृपया निजी जानकारी न लिखें।";
+  }
+}catch(e){}
+</script>
 </body>
 </html>
