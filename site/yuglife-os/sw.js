@@ -1,5 +1,5 @@
 /* YugMind AI service worker: keeps the app shell on the device so the page opens without internet. */
-const CACHE="yuglife-os-v2";
+const CACHE="yuglife-os-v3";
 const SHELL=["./","./index.html","./app.js","./style.css","./manifest.json","./logo.webp","./favicon-32.png","./icon-192.png","./icon-512.png"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
