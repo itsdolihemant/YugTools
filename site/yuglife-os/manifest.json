@@ -1,6 +1,6 @@
 {
-  "name": "YugLife OS",
-  "short_name": "YugLife OS",
+  "name": "YugMind AI",
+  "short_name": "YugMind AI",
   "description": "Offline-first assistant: notes, calculator and saved history on your device; internet only for live information.",
   "start_url": "./",
   "scope": "./",
