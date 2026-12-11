@@ -69,7 +69,17 @@ try{
     if(I18N.en) I18N.en.fu="Before you start: your notes, calculator and chat history stay on this phone. General questions use free web search (Jina Reader, DuckDuckGo, sometimes Wikipedia) and the app shows you those results. If you add your own Gemini key in the menu, those questions and any web results used to answer them are sent to Google Gemini instead. Weather, rates and news come from free public services (Open-Meteo, gold-api, Times of India). Messages that look private (OTP, password, PIN, long numbers) are never sent. Please do not type private details.";
     if(I18N.hi) I18N.hi.fu="शुरू करने से पहले: आपके नोट्स, कैलकुलेटर और चैट इतिहास इसी फ़ोन पर रहते हैं। सामान्य सवालों के लिए ऐप मुफ़्त वेब सर्च (Jina Reader, DuckDuckGo, कभी-कभी Wikipedia) इस्तेमाल करता है और वही नतीजे दिखाता है। मेन्यू में अपनी Gemini कुंजी डालने पर वे सवाल और उनके लिए इस्तेमाल हुए वेब नतीजे Google Gemini को जाएँगे। मौसम, रेट और खबरें मुफ़्त सार्वजनिक सेवाओं (Open-Meteo, gold-api, Times of India) से आती हैं। OTP, पासवर्ड, PIN या लंबे नंबर जैसे निजी संदेश कभी नहीं भेजे जाते। कृपया निजी जानकारी न लिखें।";
   }
-  if(typeof paintFu==="function") paintFu();
+  if(I18N.en){
+    I18N.en.priv="General questions use free web search (Jina Reader, DuckDuckGo, sometimes Wikipedia). If you add your own Gemini key, they go to Google Gemini instead. Weather, rates and news come from free public services (Open-Meteo, gold-api, Times of India). Maths, notes and your saved chat stay on your phone.";
+    I18N.en.gknote="Optional: your own free Google Gemini key (aistudio.google.com). If you add one, general questions and the web results used for them go to Google Gemini. It is stored only in this browser, never uploaded.";
+    I18N.en.cloud="AI answers";
+  }
+  if(I18N.hi){
+    I18N.hi.priv="सामान्य सवालों के लिए मुफ़्त वेब सर्च (Jina Reader, DuckDuckGo, कभी-कभी Wikipedia) चलता है। अपनी Gemini कुंजी डालने पर वे सवाल Google Gemini को जाएँगे। मौसम, रेट और खबरें मुफ़्त सार्वजनिक सेवाओं से आती हैं। गणित, नोट्स और सेव चैट आपके फ़ोन पर ही रहते हैं।";
+    I18N.hi.gknote="वैकल्पिक: अपनी मुफ़्त Google Gemini कुंजी (aistudio.google.com)। कुंजी डालने पर सामान्य सवाल और उनके लिए इस्तेमाल हुए वेब नतीजे Google Gemini को जाएँगे। यह सिर्फ़ इसी ब्राउज़र में रहती है, कहीं अपलोड नहीं होती।";
+    I18N.hi.cloud="AI जवाब";
+  }
+  if(typeof applyLang==="function") applyLang();
 }catch(e){}
 </script>
 </body>
