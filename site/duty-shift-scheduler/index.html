@@ -254,24 +254,6 @@ textarea{min-height:88px}
       <p class="hint">Roster image and PDF are on the Dashboard.</p>
     </div>
     <div class="card">
-      <h3><span class="ic">🕘</span>Week history<span class="sub" id="histCount"></span></h3>
-      <label class="lbl">Week</label>
-      <div class="tools" style="grid-template-columns:1fr auto">
-        <select id="histWeek" onchange="histWeekChange()"></select>
-        <button class="btn" style="padding:9px 12px" onclick="openWeekPicker('hist')" aria-label="Pick a week">📅</button>
-      </div>
-      <label class="lbl">Filter</label>
-      <div class="tools">
-        <select id="histDept" onchange="histDeptChange()"></select>
-        <select id="histTeam" onchange="histTeamChange()"></select>
-      </div>
-      <div id="histPreview" style="margin-top:10px"></div>
-      <div class="tools" style="margin-top:10px">
-        <button class="btn" onclick="histExport('pdf')">⬇ PDF</button>
-        <button class="btn" onclick="histExport('png')">⬇ Image</button>
-      </div>
-    </div>
-    <div class="card">
       <h3><span class="ic">ℹ️</span>About</h3>
       <button class="btn wide" onclick="openOvl('ovlAbout')">About this app</button>
     </div>
@@ -718,7 +700,6 @@ function renderSettings(){
     });
     box.innerHTML=h;
   }
-  renderHist();
 }
 function deptById(id){ return S.departments.filter(function(d){ return d.id===id; })[0]; }
 function syncTitle(){ const t=document.getElementById("appTitle"); if(t) t.textContent=(S.company||"SMMIPL")+" Shift Scheduler"; }
@@ -795,105 +776,7 @@ function delMember(tid,mid){
   if(!confirm("Remove "+m.name+" from "+team.name+"?")) return;
   team.members=team.members.filter(function(x){ return x.id!==mid; }); save(); render();
 }
-function openHist(week){
-  const h=S.history.filter(function(x){ return x.week===week; })[0];
-  if(h&&h.rows){ Object.keys(h.rows).forEach(function(id){ S.schedules[week+"|"+id]=normalizeRow(JSON.parse(JSON.stringify(h.rows[id]))); }); }
-  S.week=week; save(); showView("dash",document.getElementById("tab-dash")); toast("Opened saved week of "+fmt(week));
-}
 let HIST={week:null,deptId:"all",teamId:"all"};
-function histWeekChange(){
-  HIST.week=document.getElementById("histWeek").value;
-  HIST.teamId="all";
-  renderHist();
-}
-function histDeptChange(){
-  HIST.deptId=document.getElementById("histDept").value;
-  HIST.teamId="all";
-  renderHist();
-}
-function histTeamChange(){
-  HIST.teamId=document.getElementById("histTeam").value;
-  renderHist();
-}
-function histWeeks(){
-  const set={};
-  S.history.forEach(function(h){ set[h.week]=1; });
-  set[S.week]=1;
-  return Object.keys(set).sort().reverse();
-}
-function histView(week,deptId,teamId){
-  const h=S.history.filter(function(x){ return x.week===week; })[0];
-  const sun=addDays(week,6);
-  let head='<div class="histhead"><b>Week '+weekNumber(addDays(week,6))+' · Sun '+fmt(week)+' – Sat '+fmt(sun)+'</b><small>Sun '+fmt(week)+' → Sat '+fmt(sun)+'</small></div>';
-  if(!h) return head+'<div style="font-size:11.5px;color:var(--mut);padding:8px 0">No schedule saved for this week. Open it in the planner and press Save schedule to keep a copy.</div>';
-  let html=head;
-  let shown=0;
-  (h.departments||[]).forEach(function(d){
-    if(deptId!=="all"&&d.id!==deptId) return;
-    d.teams.forEach(function(t){
-      if(teamId!=="all"&&t.id!==teamId) return;
-      shown++;
-      html+='<div class="tcard" style="margin-bottom:9px"><div class="deptrow"><span>'+esc(d.name)+'</span><span>saved</span></div>'+
-            '<div class="teamrow"><span>'+esc(t.name)+'</span><span>'+t.members.length+'</span></div><div class="scroll"><table><thead><tr><th class="nm">Member</th>'+
-            DAYS.map(function(dn,i){ return '<th>'+dn+'<b>'+fmt(addDays(week,i+1))+'</b></th>'; }).join("")+
-            '<th>Sun<b>'+fmt(addDays(week,0))+'</b></th><th class="tot">Days</th></tr></thead><tbody>';
-      t.members.forEach(function(m){
-        const r=normalizeRow(h.rows?h.rows[m.id]:null);
-        let cells="";
-        DAYS.forEach(function(_,i){
-          cells+='<td class="cell"><span class="s ro '+dayClass(r,i)+'">'+dayLabel(r,i)+'</span></td>';
-        });
-        const sunCell=r.sun==="OT"?'<td class="cell"><span class="s ro OT">OT</span></td>':'<td class="cell"><span class="s ro e">–</span></td>';
-        html+='<tr><td class="nm"><b>'+esc(m.name)+'</b><small>'+esc(m.role||"")+'</small></td>'+cells+sunCell+'<td class="tot">'+workDays(r)+'</td></tr>';
-      });
-      html+='</tbody></table></div></div>';
-    });
-  });
-  if(!shown) return head+'<div style="font-size:11.5px;color:var(--mut);padding:8px 0">This saved week has no department or team matching the filter.</div>';
-  html+='<div style="display:flex;gap:8px;margin-top:8px"><button class="mini" style="margin:0;flex:1" onclick="openHist(\''+week+'\')">Open in planner</button><button class="mini" style="margin:0" onclick="delHist(\''+week+'\')">Delete copy</button></div>';
-  return html;
-}
-function renderHist(){
-  const wSel=document.getElementById("histWeek"); if(!wSel) return;
-  if(!HIST.week) HIST.week=(S.history[0]?S.history[0].week:S.week);
-  const weeks=histWeeks();
-  if(weeks.indexOf(HIST.week)<0) weeks.unshift(HIST.week);
-  wSel.innerHTML=weeks.map(function(w){
-    return '<option value="'+w+'"'+(w===HIST.week?" selected":"")+'>Week '+weekNumber(addDays(w,6))+' · Sun '+fmt(w)+' – Sat '+fmt(addDays(w,6))+'</option>';
-  }).join("");
-  const dSel=document.getElementById("histDept");
-  dSel.innerHTML='<option value="all">All departments</option>'+S.departments.map(function(d){
-    return '<option value="'+d.id+'"'+(HIST.deptId===d.id?" selected":"")+'>'+esc(d.name)+'</option>';
-  }).join("");
-  const dept=(HIST.deptId!=="all")?deptById(HIST.deptId):null;
-  const teams=dept?dept.teams:S.departments.reduce(function(a,d){ return a.concat(d.teams); },[]);
-  const tSel=document.getElementById("histTeam");
-  tSel.innerHTML='<option value="all">All teams</option>'+teams.map(function(t){
-    return '<option value="'+t.id+'"'+(HIST.teamId===t.id?" selected":"")+'>'+esc(t.name)+'</option>';
-  }).join("");
-  document.getElementById("histPreview").innerHTML=histView(HIST.week,HIST.deptId,HIST.teamId);
-  const hc=document.getElementById("histCount");
-  if(hc) hc.textContent="("+S.history.length+")";
-}
-function histExport(kind){
-  const h=S.history.filter(function(x){ return x.week===HIST.week; })[0];
-  if(!h){ toast("No saved schedule for this week"); return; }
-  const week=HIST.week;
-  const keys=Object.keys(S.schedules).filter(function(k){ return k.indexOf(week+"|")===0; });
-  const backup={};
-  keys.forEach(function(k){ backup[k]=S.schedules[k]; delete S.schedules[k]; });
-  Object.keys(h.rows||{}).forEach(function(id){ S.schedules[week+"|"+id]=normalizeRow(JSON.parse(JSON.stringify(h.rows[id]))); });
-  EXPF={week:week, deptId:HIST.deptId, teamId:HIST.teamId, depts:JSON.parse(JSON.stringify(h.departments||[]))};
-  try{
-    if(kind==="pdf") downloadPDF(); else downloadPNG();
-  }catch(e){ toast("Export failed"); }
-  setTimeout(function(){
-    keys.forEach(function(k){ delete S.schedules[k]; });
-    Object.keys(backup).forEach(function(k){ S.schedules[k]=backup[k]; });
-    EXPF={week:null,deptId:"all",teamId:"all",depts:null};
-  },2600);
-}
-function delHist(week){ if(!confirm("Delete the saved copy of week "+fmt(week)+"?")) return; S.history=S.history.filter(function(h){ return h.week!==week; }); save(); renderSettings(); }
 function exportCSV(){
   const mon=S.week, dates=weekDates(mon);
   const rows=[["Department","Team","Member","Designation","Mon–Sat ("+fmt(dates[1])+"–"+fmt(dates[6])+")","Sunday ("+fmt(addDays(mon,0))+")","Working days"]];
