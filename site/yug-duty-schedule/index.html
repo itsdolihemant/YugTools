@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YugDutySchedule — All-in-One Duty Scheduler</title>
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.json">
+<style>
+:root{
+--bg:#0b1020;--bg2:#0f172a;--card:#141f36;--card2:#1a2947;--line:#26375a;--txt:#f1f5f9;--mut:#94a3b8;
+--blue:#2563eb;--green:#10b981;--red:#ef4444;--amber:#f59e0b;--teal:#14b8a6;--orange:#f97316;--indigo:#818cf8;--grey:#64748b;
+--radius:14px;
+}
+body.light{--bg:#eef2f7;--bg2:#ffffff;--card:#ffffff;--card2:#f3f6fb;--line:#d7e0ec;--txt:#0f172a;--mut:#64748b;--blue:#1d4ed8}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+body{background:linear-gradient(180deg,#0b1020,#101a33);color:var(--txt);min-height:100vh;padding:14px 14px 96px}
+body.light{background:linear-gradient(180deg,#eaf0fa,#f4f7fc)}
+.wrap{max-width:1100px;margin:0 auto}
+.hero{background:linear-gradient(120deg,#1d4ed8,#0ea5e9 55%,#8b5cf6);border-radius:18px;padding:18px 20px;display:flex;gap:14px;align-items:center;box-shadow:0 10px 30px rgba(37,99,235,.25);color:#fff}
+.logo{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.25rem;border:1px solid rgba(255,255,255,.35);flex:none}
+.hero h1{font-size:1.5rem;line-height:1.15}
+.hero .sub{font-size:.82rem;opacity:.92}
+.hero .sp{flex:1}
+.pill{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:6px 10px;border-radius:999px;font-size:.78rem;color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-top:14px;box-shadow:0 4px 18px rgba(2,6,23,.18)}
+.card h2{font-size:1.05rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.card h3{font-size:.95rem;margin:12px 0 8px;color:var(--txt)}
+.mut{color:var(--mut)} .small{font-size:.8rem}
+.weekbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.weekbar .range{font-weight:800;font-size:1.02rem}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{padding:5px 10px;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid var(--line);background:var(--card2)}
+.btn{border:none;cursor:pointer;padding:10px 14px;border-radius:10px;font-weight:700;font-size:.86rem;color:#fff;background:var(--blue);display:inline-flex;align-items:center;gap:6px}
+.btn.g{background:#475569}.btn.ok{background:var(--green)}.btn.d{background:var(--red)}.btn.o{background:var(--orange)}
+.btn:active{transform:scale(.98)} .btn.block{width:100%}
+input,select{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font-size:.88rem;outline:none;width:100%}
+input[type=date]{width:auto}
+label{font-size:.82rem;font-weight:600;color:var(--mut);display:block;margin-bottom:5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1} .row .fix{flex:0 0 auto}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.pillbtn{padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer;font-weight:700;font-size:.82rem}
+.pillbtn.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.deptbox{border:1px solid var(--blue);border-radius:16px;padding:14px;margin-top:14px;background:linear-gradient(180deg,rgba(37,99,235,.08),transparent)}
+.deptbox h3{margin:0;font-size:1.02rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.teambox{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;background:var(--card2)}
+.teambox h4{margin:0 0 8px;font-size:.95rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.mrow{display:grid;grid-template-columns:170px repeat(7,52px);gap:6px;align-items:center;padding:8px 6px;border-top:1px dashed var(--line);overflow-x:auto}
+.mrow.head{border-top:none;font-size:.74rem;color:var(--mut);font-weight:800;padding:4px 6px}
+.mrow .who b{display:block;font-size:.92rem}
+.desig{font-size:.7rem;background:rgba(56,189,248,.15);color:#38bdf8;border:1px solid rgba(56,189,248,.4);padding:2px 8px;border-radius:999px;display:inline-block;margin-top:2px}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:30px;border-radius:9px;font-weight:800;font-size:.76rem;border:1px solid}
+.b-D{background:rgba(245,158,11,.16);color:#f59e0b;border-color:#f59e0b}
+.b-N{background:rgba(129,140,248,.16);color:#a5b4fc;border-color:#818cf8}
+.b-M{background:rgba(20,184,166,.16);color:#2dd4bf;border-color:#14b8a6}
+.b-E{background:rgba(249,115,22,.16);color:#fdba74;border-color:#f97316}
+.b-L{background:rgba(239,68,68,.16);color:#fca5a5;border-color:#ef4444}
+.b-WO,.b-OFF{background:rgba(100,116,139,.14);color:var(--mut);border-color:var(--grey);border-style:dashed}
+.b-C{background:rgba(139,92,246,.16);color:#c4b5fd;border-color:#8b5cf6}
+.b-blank{color:var(--mut);border-color:var(--line)}
+.suncol{background:rgba(239,68,68,.07);border-radius:10px}
+.mrow .sun{padding:2px}
+nav.bot{position:fixed;left:0;bottom:0;width:100%;background:var(--bg2);border-top:1px solid var(--line);display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:50}
+nav.bot button{flex:1;max-width:320px;margin:0 auto;padding:13px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--mut);font-weight:800;cursor:pointer}
+nav.bot button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sec{display:none} .sec.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.hist{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card2)}
+.hist h4{margin-bottom:4px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg .btn{padding:9px 11px;font-size:.8rem}
+.ptable{width:100%;border-collapse:collapse;overflow-x:auto;display:block}
+.ptable table{width:100%;border-collapse:collapse;min-width:640px}
+.ptable th,.ptable td{padding:7px;border-top:1px solid var(--line);font-size:.84rem;text-align:left}
+.ptable th{color:var(--mut);font-size:.76rem}
+.ptable select{padding:7px;font-size:.8rem}
+.empty{text-align:center;padding:26px;color:var(--mut)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:.86rem;z-index:99;display:none}
+.divider{height:1px;background:var(--line);margin:14px 0}
+.legend{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+#printSheet{display:none}
+@media print{
+body{background:#fff;padding:0}
+body>*{display:none!important}
+#printSheet{display:block!important;color:#000}
+@page{size:A4 landscape;margin:10mm}
+table{width:100%;border-collapse:collapse;font-size:10px}
+th,td{border:1px solid #999;padding:4px;text-align:left}
+.badge{border:1px solid #333;min-width:26px;height:18px;font-size:9px}
+}
+@media(max-width:640px){.hero h1{font-size:1.2rem}.mrow{grid-template-columns:140px repeat(7,46px)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="logo">YD</div>
+<div><h1>YugDutySchedule</h1><div class="sub"><span id="coName">SMMIPL</span> • Made by YugTools</div></div>
+<div class="sp"></div>
+<span class="pill" id="storagePill">0 KB</span>
+</header>
+
+<!-- ============ DASHBOARD (clean, read-only) ============ -->
+<section id="tab-dashboard" class="sec on">
+<div class="card">
+<div class="weekbar">
+<button class="btn g" id="wkPrev">‹</button>
+<div><div class="range" id="wkRange">—</div><div class="small mut" id="wkCur">Current week</div></div>
+<button class="btn g" id="wkToday">Today</button>
+<button class="btn g" id="wkNext">›</button>
+<input type="date" id="wkPick" aria-label="Pick any date in week">
+</div>
+<div class="chips" id="wkChips"></div>
+<div class="legend" id="legend"></div>
+<div id="histViewBanner" style="display:none;margin-top:10px"><span class="chip">📜 History View (read-only)</span> <button class="btn g" id="histBack" style="padding:6px 10px">Back to current</button></div>
+</div>
+<div class="pills" id="deptPills" aria-label="Department filter"></div>
+<div class="pills" id="teamPills" aria-label="Team filter" style="display:none"></div>
+<div id="dashGroups"></div>
+</section>
+
+<!-- ============ SETTINGS (all functions) ============ -->
+<section id="tab-settings" class="sec">
+<div class="card">
+<h2>Shift Planner — <span id="plannerWeekLbl"></span></h2>
+<div class="row">
+<div><label>Department</label><select id="plDept"></select></div>
+<div><label>Team</label><select id="plTeam"></select></div>
+<div class="fix"><label>&nbsp;</label><button class="btn g" id="plToday">This week</button></div>
+</div>
+<div class="seg" style="margin-top:12px">
+<button class="btn g" id="bCopy">⧉ Copy Previous Week</button>
+<button class="btn g" id="bRotate">🔄 Smart Rotation</button>
+<button class="btn g" id="bSunOff">Sunday OFF</button>
+<button class="btn g" id="bSunWO">Sunday WO</button>
+<select id="bFillShift" style="flex:0 0 130px"><option value="D">Day</option><option value="N">Night</option><option value="M">Morning</option><option value="E">Evening</option><option value="L">Leave</option><option value="WO">Weekly Off</option></select>
+<button class="btn g" id="bFill">Fill Mon–Sat same</button>
+<button class="btn ok" id="bSave">💾 Save Week</button>
+</div>
+<div class="ptable" style="margin-top:12px"><table><thead><tr><th>Member</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th><th>Total</th></tr></thead><tbody id="plannerBody"></tbody></table></div>
+<div class="small mut" style="margin-top:8px">Draft auto-save hota hai. Custom shift ke liye "Custom" select karo, phir time likho (jaise 08:00-16:00). Incharge Smart Rotation mein hamesha Day rahega.</div>
+</div>
+
+<div class="card">
+<h2>Export / Download</h2>
+<div class="row">
+<button class="btn" id="bPrint">🖨 Print to PDF (A4 landscape)</button>
+<button class="btn" id="bPng" style="background:#8b5cf6">🖼 Download PNG</button>
+<button class="btn ok" id="bCsv">📊 Download CSV</button>
+</div>
+<div class="small mut" style="margin-top:8px">PDF: Print dialog mein "Save as PDF" chunna. PNG badi table par thoda blur ho sakta hai — PDF best hai.</div>
+</div>
+
+<div class="card">
+<h2>Departments • Teams • Members</h2>
+<div class="row">
+<div><label>Company naam</label><input id="coInput" placeholder="e.g. SMMIPL"></div>
+<div class="fix"><label>&nbsp;</label><button class="btn g" id="bCoSave">Save</button></div>
+</div>
+<div class="divider"></div>
+<h3>Add Department</h3>
+<div class="row"><input id="newDept" placeholder="Department naam…"><button class="btn fix" id="bAddDept">➕ Add</button></div>
+<div id="deptList"></div>
+</div>
+
+<div class="card">
+<h2>Company &amp; Theme</h2>
+<div class="row">
+<div><label>Theme</label><select id="themeSel"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+<div><label>Demo</label><button class="btn g block" id="bDemo">Demo Data (Ritik/Ajay/Dube)</button></div>
+<div><label>Clean</label><button class="btn d block" id="bClear">Clear All</button></div>
+</div>
+<div class="small mut" style="margin-top:8px">Clear All delete confirm ke baad sab data hatata hai. Demo Data inbuilt EDM/Team 1/Ritik/Ajay/Dube wapas lata hai.</div>
+</div>
+
+<div class="card">
+<h2>History &amp; Archives</h2>
+<div class="row">
+<div><label>Search (date / dept / member)</label><input id="hSearch" placeholder="e.g. Ritik"></div>
+<div><label>Month filter</label><input type="month" id="hMonth"></div>
+<button class="btn g fix" id="hClear">Clear</button>
+</div>
+<div class="grid" id="histGrid" style="margin-top:12px"></div>
+</div>
+</section>
+</div>
+
+<nav class="bot">
+<button data-tab="dashboard" class="on" id="navDash">📊 Dashboard</button>
+<button data-tab="settings" id="navSet">⚙️ Settings</button>
+</nav>
+
+<div id="printSheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/*LOGIC-START*/
+const DAY_NAMES=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+const SHIFT_LABEL={D:"Day",N:"Night",M:"Morning",E:"Evening",L:"Leave",WO:"Weekly Off",OFF:"Off",C:"Custom","":"—"};
+function pad(n){return String(n).padStart(2,"0");}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+function mondayOf(dateStr){
+  const p=dateStr.split("-").map(Number);
+  const d=new Date(p[0],p[1]-1,p[2]);
+  const dow=(d.getDay()+6)%7;
+  d.setDate(d.getDate()-dow);
+  return iso(d);
+}
+function weekDates(monStr){
+  const p=monStr.split("-").map(Number);
+  const d0=new Date(p[0],p[1]-1,p[2]);
+  const arr=[];
+  for(let i=0;i<7;i++){const d=new Date(d0);d.setDate(d0.getDate()+i);arr.push(iso(d));}
+  return arr;
+}
+function fmtDate(s){const p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0];}
+function weekRangeText(monStr){const w=weekDates(monStr);return fmtDate(w[0])+" – "+fmtDate(w[6]);}
+function shiftLabel(code){
+  if(!code) return "—";
+  if(code.indexOf("C|")===0) return code.slice(2)||"Custom";
+  return SHIFT_LABEL[code]||code;
+}
+function badgeClass(code){
+  if(!code) return "b-blank";
+  if(code.indexOf("C|")===0) return "b-C";
+  return "b-"+code;
+}
+function countShifts(arr){
+  const c={D:0,N:0,L:0,WO:0,M:0,E:0,OFF:0,C:0,working:0};
+  (arr||[]).forEach(function(code){
+    if(!code) return;
+    const k=code.indexOf("C|")===0?"C":code;
+    if(c[k]!==undefined) c[k]++;
+    if(["D","N","M","E"].indexOf(k)>=0) c.working++;
+  });
+  return c;
+}
+function isDuplicateName(members,name){
+  const n=(name||"").trim().toLowerCase();
+  return members.some(function(m){return m.name.trim().toLowerCase()===n;});
+}
+function applyMonSat(arr,code){
+  const a=(arr||[]).slice(); while(a.length<7)a.push("");
+  for(let i=0;i<6;i++)a[i]=code;
+  return a;
+}
+function applySunday(arr,code){
+  const a=(arr||[]).slice(); while(a.length<7)a.push("");
+  a[6]=code; return a;
+}
+function smartRotation(members,monStr){
+  const out={};
+  const y=Number(monStr.slice(0,4));
+  const seed=weekDates(monStr)[0];
+  const weekNum=Math.floor((new Date(seed)-new Date(y,0,1))/86400000/7);
+  const incharge=members.filter(function(m){return /incharge/i.test(m.designation||"");});
+  const others=members.filter(function(m){return !/incharge/i.test(m.designation||"");});
+  const daySlots=Math.max(0,Math.ceil(members.length/2)-incharge.length);
+  incharge.forEach(function(m){out[m.id]=["D","D","D","D","D","D","D"];});
+  others.forEach(function(m,i){
+    const rot=(i+weekNum)%Math.max(1,others.length);
+    const s=rot<daySlots?"D":"N";
+    out[m.id]=[s,s,s,s,s,s,""];
+  });
+  return out;
+}
+function buildGrouped(departments,filterDept,filterTeam){
+  const groups=[];
+  departments.forEach(function(d){
+    if(filterDept && filterDept!=="all" && d.id!==filterDept) return;
+    const teams=[];
+    d.teams.forEach(function(t){
+      if(filterTeam && filterTeam!=="all" && t.id!==filterTeam) return;
+      teams.push({id:t.id,name:t.name,members:t.members||[]});
+    });
+    if(teams.length) groups.push({id:d.id,name:d.name,teams:teams});
+  });
+  return groups;
+}
+function searchHistory(history,q,month){
+  const keys=Object.keys(history).sort().reverse();
+  const qq=(q||"").trim().toLowerCase();
+  return keys.filter(function(k){
+    if(month && k.indexOf(month)!==0) return false;
+    if(!qq) return true;
+    const h=history[k];
+    const hay=(k+" "+(h.departments||[]).join(" ")+" "+(h.members||[]).join(" ")).toLowerCase();
+    return hay.indexOf(qq)>=0;
+  });
+}
+function csvBuild(company,monStr,departments,shifts){
+  const rows=[["Company",company],["Week",weekRangeText(monStr)]];
+  rows.push(["Department","Team","Member","Designation"].concat(DAY_NAMES).concat(["Working Days","Day","Night","Leave","Weekly Off"]));
+  departments.forEach(function(d){
+    d.teams.forEach(function(t){
+      (t.members||[]).forEach(function(m){
+        const arr=(shifts[monStr]||{})[m.id]||[];
+        const c=countShifts(arr);
+        const cells=arr.map(shiftLabel);
+        while(cells.length<7)cells.push("—");
+        rows.push([d.name,t.name,m.name,m.designation||""].concat(cells).concat([c.working,c.D,c.N,c.L,c.WO]));
+      });
+    });
+  });
+  return rows.map(function(r){return r.map(function(x){x=String(x==null?"":x);return /[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x;}).join(",");}).join("\n");
+}
+var DEMO_SEED={
+  departments:[{id:"dept-edm",name:"EDM Department",teams:[{id:"team-1",name:"Team 1",members:[
+    {id:"m-ritik",name:"Ritik",designation:"Incharge"},
+    {id:"m-ajay",name:"Ajay",designation:"Operator"},
+    {id:"m-dube",name:"Dube",designation:"Helper"}
+  ]}]}],
+  demoShifts:{
+    "m-ritik":["D","D","D","D","D","D","D"],
+    "m-ajay":["N","N","N","N","N","L","WO"],
+    "m-dube":["M","M","M","E","E","E","D"]
+  }
+};
+/*LOGIC-END*/
+
+/* ============ STATE (browser only) ============ */
+const LS_KEY="yugduty_state_v4";
+const LS_OLD="edm_team_roster";
+let S=null;
+let viewHist=null; // weekKey of history snapshot being viewed
+let fDept="all", fTeam="all";
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function uid(p){return p+"-"+Date.now().toString(36)+Math.floor(Math.random()*999);}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._x);t._x=setTimeout(function(){t.style.display="none";},2200);}
+function persist(){
+  try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){toast("Storage full hai — purana history delete karo");}
+  const kb=(JSON.stringify(S).length/1024).toFixed(1);
+  document.getElementById("storagePill").textContent=kb+" KB / "+Object.keys(S.history).length+" weeks";
+}
+function blankWeek(){return {};}
+function getWeekShifts(mon){
+  if(!S.shifts[mon]) S.shifts[mon]=blankWeek();
+  return S.shifts[mon];
+}
+function memberShift(mon,memberId){
+  const w=getWeekShifts(mon);
+  if(!w[memberId]) w[memberId]=["","","","","","",""];
+  return w[memberId];
+}
+function seedDemo(mon){
+  S.departments=JSON.parse(JSON.stringify(DEMO_SEED.departments));
+  S.shifts[mon]=JSON.parse(JSON.stringify(DEMO_SEED.demoShifts));
+  S.company=S.company||"SMMIPL";
+}
+function freshState(){
+  const today=iso(new Date());
+  const mon=mondayOf(today);
+  const st={company:"SMMIPL",theme:"dark",departments:[],shifts:{},history:{},week:mon};
+  S=st;
+  seedDemo(mon);
+  persist();
+}
+function load(){
+  try{const raw=localStorage.getItem(LS_KEY); if(raw){S=JSON.parse(raw); return;}}catch(e){}
+  freshState();
+}
+function demoForWeek(mon){
+  if(!S.shifts[mon]||Object.keys(S.shifts[mon]).length===0){
+    S.shifts[mon]=JSON.parse(JSON.stringify(DEMO_SEED.demoShifts));
+  }
+}
+function currentWeek(){return S.week;}
+
+function switchTab(tab){
+  document.getElementById("tab-dashboard").classList.toggle("on",tab==="dashboard");
+  document.getElementById("tab-settings").classList.toggle("on",tab==="settings");
+  document.getElementById("navDash").classList.toggle("on",tab==="dashboard");
+  document.getElementById("navSet").classList.toggle("on",tab==="settings");
+  render();
+}
+
+function weekNav(delta){
+  const w=weekDates(S.week); const d=new Date(w[0]); d.setDate(d.getDate()+delta*7);
+  S.week=iso(d); persist(); render();
+}
+
+/* ============ DASHBOARD RENDER (read-only) ============ */
+function groupedTotals(groups,mon){
+  const tot={D:0,N:0,L:0,WO:0,M:0,E:0};
+  groups.forEach(function(g){g.teams.forEach(function(t){t.members.forEach(function(m){
+    const c=countShifts(memberShift(mon,m.id));
+    tot.D+=c.D;tot.N+=c.N;tot.L+=c.L;tot.WO+=c.WO;tot.M+=c.M;tot.E+=c.E;
+  });});});
+  return tot;
+}
+function renderDashboard(){
+  const mon=viewHist||S.week;
+  const w=weekDates(mon);
+  document.getElementById("wkRange").textContent=weekRangeText(mon);
+  document.getElementById("wkCur").textContent=viewHist?("History week: "+mon):("Current week: "+mon);
+  document.getElementById("wkPick").value=w[0];
+  document.getElementById("histViewBanner").style.display=viewHist?"inline":"none";
+  document.getElementById("legend").innerHTML=["D Day","N Night","M Morning","E Evening","L Leave","WO Weekly Off","OFF Off","C Custom"].map(function(x){
+    const k=x.split(" ")[0]; return '<span class="badge '+badgeClass(k)+'">'+esc(k)+'</span> '+esc(x.split(" ").slice(1).join(" "));
+  }).join(" &nbsp; ");
+
+  // pills
+  const dp=document.getElementById("deptPills");
+  let h='<button class="pillbtn'+(fDept==="all"?" on":"")+'" data-d="all">All Departments</button>';
+  S.departments.forEach(function(d){h+='<button class="pillbtn'+(fDept===d.id?" on":"")+'" data-d="'+esc(d.id)+'">'+esc(d.name)+'</button>';});
+  dp.innerHTML=h;
+  const tp=document.getElementById("teamPills");
+  const selDept=S.departments.find(function(d){return d.id===fDept;});
+  if(selDept){
+    tp.style.display="flex";
+    let th='<button class="pillbtn'+(fTeam==="all"?" on":"")+'" data-t="all">All Teams</button>';
+    selDept.teams.forEach(function(t){th+='<button class="pillbtn'+(fTeam===t.id?" on":"")+'" data-t="'+esc(t.id)+'">'+esc(t.name)+'</button>';});
+    tp.innerHTML=th;
+  } else { tp.style.display="none"; tp.innerHTML=""; }
+
+  const groups=buildGrouped(S.departments,fDept,fTeam);
+  const tot=groupedTotals(groups,mon);
+  document.getElementById("wkChips").innerHTML=
+    '<span class="chip">☀️ Day: '+tot.D+'</span><span class="chip">🌙 Night: '+tot.N+'</span>'+
+    '<span class="chip">🌅 Morning: '+tot.M+'</span><span class="chip">🌇 Evening: '+tot.E+'</span>'+
+    '<span class="chip">🏖 Leave: '+tot.L+'</span><span class="chip">💤 Weekly Off: '+tot.WO+'</span>';
+
+  const box=document.getElementById("dashGroups");
+  if(!groups.length){box.innerHTML='<div class="card empty">Koi department/member nahi hai.<br>Settings → Demo Data dabao ya Department/Team/Member add karo.</div>';return;}
+  let out="";
+  groups.forEach(function(g){
+    const mCount=g.teams.reduce(function(a,t){return a+t.members.length;},0);
+    const gt=groupedTotals([g],mon);
+    out+='<div class="deptbox"><h3><span>🏢 '+esc(g.name)+'</span><span class="small mut">'+mCount+' members • D '+gt.D+' N '+gt.N+' L '+gt.L+' WO '+gt.WO+'</span></h3>';
+    g.teams.forEach(function(t){
+      out+='<div class="teambox"><h4><span>👥 '+esc(t.name)+'</span><span class="small mut">'+t.members.length+' members</span></h4>';
+      if(!t.members.length){out+='<div class="small mut">Is team mein member nahi hai — Settings se add karo.</div>';}
+      else{
+        out+='<div class="mrow head"><span>Member</span>'+w.map(function(d,i){return '<span>'+DAY_NAMES[i]+' '+d.slice(8)+'</span>';}).join("")+'</div>';
+        t.members.forEach(function(m){
+          const arr=memberShift(mon,m.id);
+          const c=countShifts(arr);
+          out+='<div class="mrow"><span class="who"><b>'+esc(m.name)+'</b><span class="desig">'+esc(m.designation||"—")+'</span></span>';
+          arr.forEach(function(code,i){
+            const lbl=shiftLabel(code);
+            const short=code==="C"||code.indexOf("C|")===0?(lbl.length>7?lbl.slice(0,7):lbl):lbl;
+            out+='<span class="'+(i===6?"sun suncol":"sun")+'"><span class="badge '+badgeClass(code)+'" title="'+esc(lbl)+'">'+esc(short)+'</span></span>';
+          });
+          out+='<span class="small mut" style="grid-column:1/-1">Working: '+c.working+' din • Day '+c.D+' • Night '+c.N+' • Leave '+c.L+'</span></div>';
+        });
+      }
+      out+='</div>';
+    });
+    out+='</div>';
+  });
+  box.innerHTML=out;
+}
+
+/* ============ SETTINGS RENDER ============ */
+function allMembersFlat(){
+  const out=[];
+  S.departments.forEach(function(d){d.teams.forEach(function(t){t.members.forEach(function(m){out.push({d:d,t:t,m:m});});});});
+  return out;
+}
+function renderPlanner(){
+  const mon=S.week;
+  document.getElementById("plannerWeekLbl").textContent=weekRangeText(mon);
+  const plDept=document.getElementById("plDept"), plTeam=document.getElementById("plTeam");
+  const curD=plDept.value||fDept, curT=plTeam.value||fTeam;
+  plDept.innerHTML=S.departments.map(function(d){return '<option value="'+esc(d.id)+'">'+esc(d.name)+'</option>';}).join("");
+  if(curD!=="all") plDept.value=curD;
+  const selD=S.departments.find(function(d){return d.id===plDept.value;})||S.departments[0];
+  plTeam.innerHTML=selD?selD.teams.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>';}).join(""):"";
+  if(curT!=="all") plTeam.value=curT;
+  const selT=selD?selD.teams.find(function(t){return t.id===plTeam.value;})||selD.teams[0]:null;
+  const body=document.getElementById("plannerBody");
+  if(!selT||!selT.members.length){body.innerHTML='<tr><td colspan="9" class="empty">Pehle Department/Team/Member add karo (neeche Manage section).</td></tr>';return;}
+  const opts=["","D","N","M","E","L","WO","OFF","C"];
+  body.innerHTML=selT.members.map(function(m){
+    const arr=memberShift(mon,m.id);
+    const c=countShifts(arr);
+    let row='<tr><td><b>'+esc(m.name)+'</b><br><span class="small mut">'+esc(m.designation||"—")+'</span></td>';
+    arr.forEach(function(code,i){
+      const val=code.indexOf("C|")===0?"C":code;
+      let cell='<select data-mid="'+esc(m.id)+'" data-day="'+i+'">';
+      opts.forEach(function(o){cell+='<option value="'+o+'"'+(o===val?" selected":"")+'>'+(o?SHIFT_LABEL[o]:"—")+'</option>';});
+      cell+='</select>';
+      if(val==="C") cell+='<input data-cmid="'+esc(m.id)+'" data-day="'+i+'" value="'+esc(code.slice(2))+'" placeholder="08:00-16:00" style="margin-top:4px">';
+      row+='<td>'+cell+'</td>';
+    });
+    row+='<td class="small">'+c.working+' din</td></tr>';
+    return row;
+  }).join("");
+}
+function renderManage(){
+  document.getElementById("coInput").value=S.company||"";
+  document.getElementById("coName").textContent=S.company||"";
+  document.getElementById("themeSel").value=S.theme||"dark";
+  document.body.classList.toggle("light",S.theme==="light");
+  const list=document.getElementById("deptList");
+  if(!S.departments.length){list.innerHTML='<div class="empty">Koi department nahi hai.</div>';return;}
+  list.innerHTML=S.departments.map(function(d){
+    let h='<div class="divider"></div><h3>🏢 '+esc(d.name)+'</h3>';
+    h+='<div class="row"><input data-rend="'+esc(d.id)+'" value="'+esc(d.name)+'"><button class="btn g fix" data-rend-save="'+esc(d.id)+'">Rename</button><button class="btn d fix" data-del-dept="'+esc(d.id)+'">Delete</button></div>';
+    h+='<div class="row" style="margin-top:8px"><input data-newteam="'+esc(d.id)+'" placeholder="Team naam…"><button class="btn fix" data-add-team="'+esc(d.id)+'">➕ Team</button></div>';
+    d.teams.forEach(function(t){
+      h+='<div style="margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card2)">';
+      h+='<b>👥 '+esc(t.name)+'</b> <span class="small mut">('+t.members.length+' members)</span> ';
+      h+='<button class="btn d" style="padding:5px 9px;font-size:.75rem" data-del-team="'+esc(t.id)+'">Delete Team</button>';
+      h+='<div class="row" style="margin-top:8px"><input data-newmem="'+esc(t.id)+'" placeholder="Member naam…"><input data-newdes="'+esc(t.id)+'" placeholder="Designation (Incharge/Operator…)" style="flex:.7"><button class="btn fix" data-add-mem="'+esc(t.id)+'">➕ Member</button></div>';
+      t.members.forEach(function(m){
+        h+='<div class="row" style="margin-top:6px;align-items:center"><span style="flex:1"><b>'+esc(m.name)+'</b> <span class="desig">'+esc(m.designation||"—")+'</span></span>';
+        h+='<button class="btn g fix" style="padding:6px 10px;font-size:.78rem" data-edit-mem="'+esc(m.id)+'">Edit</button>';
+        h+='<button class="btn d fix" style="padding:6px 10px;font-size:.78rem" data-del-mem="'+esc(m.id)+'">Remove</button></div>';
+      });
+      h+='</div>';
+    });
+    return h;
+  }).join("");
+}
+function histSnapshot(mon){
+  const depts=[],members=[];
+  S.departments.forEach(function(d){depts.push(d.name);d.teams.forEach(function(t){t.members.forEach(function(m){members.push(m.name);});});});
+  return {week:mon,range:weekRangeText(mon),savedAt:new Date().toISOString(),company:S.company,
+    departments:depts,members:members,state:JSON.parse(JSON.stringify({departments:S.departments,shifts:S.shifts}))};
+}
+function renderHistory(){
+  const q=document.getElementById("hSearch").value;
+  const month=document.getElementById("hMonth").value;
+  const weeks=searchHistory(S.history,q,month);
+  const grid=document.getElementById("histGrid");
+  if(!weeks.length){grid.innerHTML='<div class="empty" style="grid-column:1/-1">Koi saved week nahi mila.</div>';return;}
+  grid.innerHTML=weeks.map(function(k){
+    const h=S.history[k];
+    return '<div class="hist"><h4>Week: '+esc(k)+'</h4><div class="small mut">'+esc(h.range||"")+' • saved '+(h.savedAt?h.savedAt.slice(0,10):"")+'</div>'+
+    '<div class="small">'+(h.members||[]).length+' members • '+(h.departments||[]).join(", ")+'</div>'+
+    '<div class="seg" style="margin-top:8px"><button class="btn g" data-hview="'+esc(k)+'">View</button>'+
+    '<button class="btn" data-hrestore="'+esc(k)+'">Restore</button>'+
+    '<button class="btn d" data-hdel="'+esc(k)+'">Delete</button></div></div>';
+  }).join("");
+}
+function renderPrint(){
+  const mon=S.week;
+  const groups=buildGrouped(S.departments,"all","all");
+  const w=weekDates(mon);
+  let h='<div style="text-align:center"><h1>'+esc(S.company||"")+' — Duty Schedule</h1>'+
+    '<p>Week: '+esc(weekRangeText(mon))+' (Mon–Sun) • Made by YugTools</p></div>';
+  h+='<p>Legend: D=Day N=Night M=Morning E=Evening L=Leave WO=Weekly Off OFF=Off C=Custom time</p>';
+  groups.forEach(function(g){
+    h+='<h2 style="margin-top:14px">'+esc(g.name)+'</h2>';
+    g.teams.forEach(function(t){
+      h+='<h3>'+esc(t.name)+'</h3><table><thead><tr><th>Member</th><th>Designation</th>'+
+        w.map(function(d,i){return "<th>"+DAY_NAMES[i]+" "+d.slice(8)+"</th>";}).join("")+'<th>Working</th></tr></thead><tbody>';
+      t.members.forEach(function(m){
+        const arr=memberShift(mon,m.id); const c=countShifts(arr);
+        h+='<tr><td>'+esc(m.name)+'</td><td>'+esc(m.designation||"")+'</td>'+
+          arr.map(function(code){return '<td><span class="badge '+badgeClass(code)+'">'+esc(shiftLabel(code))+'</span></td>';}).join("")+
+          '<td>'+c.working+'</td></tr>';
+      });
+      h+='</tbody></table>';
+    });
+  });
+  h+='<div style="display:flex;justify-content:space-between;margin-top:30px"><span>Incharge Signature: ______________</span><span>Manager Signature: ______________</span></div>'+
+     '<p style="text-align:center;margin-top:10px;font-size:9px">YugDutySchedule • Made by YugTools • Offline tool, data sirf aapke phone mein</p>';
+  document.getElementById("printSheet").innerHTML=h;
+}
+function render(){
+  renderDashboard(); renderPlanner(); renderManage(); renderHistory(); renderPrint();
+  document.getElementById("plDept").value=S.departments.length?plDeptVal():"";
+}
+function plDeptVal(){const e=document.getElementById("plDept");return e?e.value:"all";}
+
+/* ============ EXPORTS ============ */
+function downloadBlob(content,type,filename){
+  const blob=new Blob([content],{type:type});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob); a.download=filename; document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function exportCSV(){
+  const mon=S.week;
+  const csv=csvBuild(S.company,mon,S.departments,S.shifts);
+  downloadBlob("\uFEFF"+csv,"text/csv;charset=utf-8","duty-schedule-"+mon+".csv");
+  toast("CSV download ho gaya");
+}
+function exportPNG(){
+  const mon=S.week;
+  const groups=buildGrouped(S.departments,"all","all");
+  const w=weekDates(mon);
+  const cols=["Member","Desig."].concat(w.map(function(d,i){return DAY_NAMES[i]+" "+d.slice(8);})).concat(["Work"]);
+  const colW=[170,110].concat([86,86,86,86,86,86,86]).concat([60]);
+  const rowH=34, headH=40;
+  let rows=[];
+  rows.push({t:"head",cells:cols});
+  groups.forEach(function(g){
+    rows.push({t:"dept",cells:[g.name]});
+    g.teams.forEach(function(t){
+      rows.push({t:"team",cells:[t.name]});
+      t.members.forEach(function(m){
+        const arr=memberShift(mon,m.id); const c=countShifts(arr);
+        const cells=[m.name,m.designation||""].concat(arr.map(shiftLabel)).concat([String(c.working)]);
+        rows.push({t:"mem",cells:cells,sh:arr});
+      });
+    });
+  });
+  const W=colW.reduce(function(a,b){return a+b;},0)+40;
+  const H=rows.length*rowH+150;
+  const cv=document.createElement("canvas");
+  const scale=Math.min(2,2400/W);
+  cv.width=W*scale; cv.height=H*scale;
+  const x=cv.getContext("2d"); x.scale(scale,scale);
+  x.fillStyle="#ffffff"; x.fillRect(0,0,W,H);
+  x.fillStyle="#111827"; x.font="bold 22px sans-serif";
+  x.fillText((S.company||"")+" — Duty Schedule",20,34);
+  x.font="14px sans-serif"; x.fillStyle="#444";
+  x.fillText("Week: "+weekRangeText(mon)+" (Mon-Sun) • Made by YugTools",20,58);
+  let y=80;
+  const colors={D:"#f59e0b",N:"#818cf8",M:"#14b8a6",E:"#f97316",L:"#ef4444",WO:"#94a3b8",OFF:"#94a3b8",C:"#8b5cf6"};
+  rows.forEach(function(r){
+    let cx=20;
+    if(r.t==="dept"){x.fillStyle="#1d4ed8";x.fillRect(20,y,W-40,30);x.fillStyle="#fff";x.font="bold 15px sans-serif";x.fillText(r.cells[0],28,y+20);y+=34;return;}
+    if(r.t==="team"){x.fillStyle="#dbeafe";x.fillRect(20,y,W-40,28);x.fillStyle="#111827";x.font="bold 14px sans-serif";x.fillText(r.cells[0],28,y+19);y+=32;return;}
+    if(r.t==="head"){x.fillStyle="#e5e7eb";x.fillRect(20,y,W-40,headH);x.fillStyle="#111827";x.font="bold 11px sans-serif";}
+    else x.font="13px sans-serif";
+    r.cells.forEach(function(cell,i){
+      x.strokeStyle="#cbd5e1"; x.strokeRect(cx,y,colW[i],r.t==="head"?headH:rowH);
+      if(r.t==="mem"&&i>=2&&i<=8){
+        const code=r.sh[i-2]||""; const k=code.indexOf("C|")===0?"C":code;
+        if(colors[k]){x.fillStyle=colors[k]+"33";x.fillRect(cx+2,y+2,colW[i]-4,rowH-4);}
+        x.fillStyle="#111827";
+      } else if(r.t!=="head"){x.fillStyle="#111827";}
+      const txt=String(cell==null?"":cell); x.fillText(txt.length>18?txt.slice(0,17):txt,cx+6,y+(r.t==="head"?24:21));
+      cx+=colW[i];
+    });
+    y+=r.t==="head"?headH:rowH;
+  });
+  x.fillStyle="#444"; x.font="11px sans-serif";
+  x.fillText("Incharge Signature: __________   Manager Signature: __________",20,y+20);
+  if(cv.toBlob){cv.toBlob(function(b){if(!b){toast("PNG ban nahi hua");return;}
+    const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="duty-schedule-"+mon+".png";document.body.appendChild(a);a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500); toast("PNG download ho gaya");
+  },"image/png");}
+  else{const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="duty-schedule-"+mon+".png";document.body.appendChild(a);a.click();a.remove();toast("PNG download ho gaya");}
+}
+
+/* ============ EVENTS ============ */
+document.getElementById("navDash").addEventListener("click",function(){switchTab("dashboard");});
+document.getElementById("navSet").addEventListener("click",function(){switchTab("settings");});
+document.getElementById("wkPrev").addEventListener("click",function(){viewHist=null;weekNav(-1);});
+document.getElementById("wkNext").addEventListener("click",function(){viewHist=null;weekNav(1);});
+document.getElementById("wkToday").addEventListener("click",function(){viewHist=null;S.week=mondayOf(iso(new Date()));persist();render();});
+document.getElementById("wkPick").addEventListener("change",function(){if(this.value){viewHist=null;S.week=mondayOf(this.value);persist();render();}});
+document.getElementById("histBack").addEventListener("click",function(){viewHist=null;renderDashboard();});
+document.getElementById("deptPills").addEventListener("click",function(e){const b=e.target.closest("[data-d]");if(!b)return;fDept=b.getAttribute("data-d");fTeam="all";renderDashboard();});
+document.getElementById("teamPills").addEventListener("click",function(e){const b=e.target.closest("[data-t]");if(!b)return;fTeam=b.getAttribute("data-t");renderDashboard();});
+
+document.getElementById("plDept").addEventListener("change",function(){fDept=this.value;fTeam="all";renderPlanner();});
+document.getElementById("plTeam").addEventListener("change",function(){fTeam=this.value;renderPlanner();});
+document.getElementById("plToday").addEventListener("click",function(){S.week=mondayOf(iso(new Date()));persist();render();});
+
+function plannerSelTeam(){
+  const dId=document.getElementById("plDept").value;
+  const tId=document.getElementById("plTeam").value;
+  const d=S.departments.find(function(x){return x.id===dId;})||S.departments[0];
+  const t=d?d.teams.find(function(x){return x.id===tId;})||d.teams[0]:null;
+  return {d:d,t:t};
+}
+document.getElementById("plannerBody").addEventListener("change",function(e){
+  const sel=e.target.closest("select[data-mid]");
+  if(sel){
+    const arr=memberShift(S.week,sel.getAttribute("data-mid"));
+    arr[Number(sel.getAttribute("data-day"))]=sel.value;
+    persist(); renderPlanner(); renderDashboard(); return;
+  }
+  const cin=e.target.closest("input[data-cmid]");
+  if(cin){
+    const arr=memberShift(S.week,cin.getAttribute("data-cmid"));
+    arr[Number(cin.getAttribute("data-day"))]="C|"+cin.value.trim();
+    persist(); renderPlanner(); renderDashboard();
+  }
+});
+document.getElementById("bCopy").addEventListener("click",function(){
+  const w=weekDates(S.week); const d=new Date(w[0]); d.setDate(d.getDate()-7);
+  const prev=iso(d);
+  if(!S.shifts[prev]){toast("Pichla week saved nahi hai");return;}
+  S.shifts[S.week]=JSON.parse(JSON.stringify(S.shifts[prev]));
+  persist(); render(); toast("Pichla week copy ho gaya");
+});
+document.getElementById("bRotate").addEventListener("click",function(){
+  const p=plannerSelTeam(); if(!p.t){toast("Team select karo");return;}
+  const rot=smartRotation(p.t.members,S.week);
+  const w=getWeekShifts(S.week);
+  Object.keys(rot).forEach(function(k){w[k]=rot[k];});
+  persist(); render(); toast("Smart Rotation apply ho gaya");
+});
+document.getElementById("bSunOff").addEventListener("click",function(){bulkSunday("OFF");});
+document.getElementById("bSunWO").addEventListener("click",function(){bulkSunday("WO");});
+function bulkSunday(code){
+  const p=plannerSelTeam(); if(!p.t){toast("Team select karo");return;}
+  p.t.members.forEach(function(m){const a=memberShift(S.week,m.id);applySunday(a,code);});
+  persist(); render(); toast("Sunday "+SHIFT_LABEL[code]+" lag gaya");
+}
+document.getElementById("bFill").addEventListener("click",function(){
+  const p=plannerSelTeam(); if(!p.t){toast("Team select karo");return;}
+  const code=document.getElementById("bFillShift").value;
+  p.t.members.forEach(function(m){const a=memberShift(S.week,m.id);applyMonSat(a,code);});
+  persist(); render(); toast("Mon–Sat same shift lag gayi");
+});
+document.getElementById("bSave").addEventListener("click",function(){
+  const mon=S.week;
+  S.history[mon]=histSnapshot(mon);
+  persist(); renderHistory(); toast("Week Save ho gaya: "+mon);
+});
+document.getElementById("bPrint").addEventListener("click",function(){renderPrint();window.print();});
+document.getElementById("bPng").addEventListener("click",exportPNG);
+document.getElementById("bCsv").addEventListener("click",exportCSV);
+
+document.getElementById("bCoSave").addEventListener("click",function(){
+  S.company=document.getElementById("coInput").value.trim()||"SMMIPL"; persist(); renderManage(); renderDashboard(); renderPrint(); toast("Company naam save");
+});
+document.getElementById("bAddDept").addEventListener("click",function(){
+  const name=document.getElementById("newDept").value.trim(); if(!name){toast("Department naam likho");return;}
+  S.departments.push({id:uid("dept"),name:name,teams:[]});
+  document.getElementById("newDept").value=""; persist(); render(); toast("Department add: "+name);
+});
+document.getElementById("deptList").addEventListener("click",function(e){
+  const rs=e.target.closest("[data-rend-save]");
+  if(rs){const id=rs.getAttribute("data-rend-save");const inp=document.querySelector('[data-rend="'+id+'"]');const name=inp.value.trim();
+    if(name){S.departments.find(function(d){return d.id===id;}).name=name;persist();render();toast("Rename ho gaya");}return;}
+  const dd=e.target.closest("[data-del-dept]");
+  if(dd){const id=dd.getAttribute("data-del-dept");const d=S.departments.find(function(x){return x.id===id;});
+    if(confirm("Department '"+d.name+"' aur uski saari teams/members delete kar dein?")){S.departments=S.departments.filter(function(x){return x.id!==id;});fDept="all";persist();render();toast("Department delete ho gaya");}return;}
+  const at=e.target.closest("[data-add-team]");
+  if(at){const id=at.getAttribute("data-add-team");const inp=document.querySelector('[data-newteam="'+id+'"]');const name=inp.value.trim();
+    if(!name){toast("Team naam likho");return;}
+    S.departments.find(function(d){return d.id===id;}).teams.push({id:uid("team"),name:name,members:[]});
+    persist();render();toast("Team add: "+name);return;}
+  const dt=e.target.closest("[data-del-team]");
+  if(dt){const id=dt.getAttribute("data-del-team");
+    if(confirm("Ye team aur uske members delete kar dein?")){
+      S.departments.forEach(function(d){d.teams=d.teams.filter(function(t){return t.id!==id;});});
+      persist();render();toast("Team delete ho gayi");}return;}
+  const am=e.target.closest("[data-add-mem]");
+  if(am){const id=am.getAttribute("data-add-mem");
+    const nameEl=document.querySelector('[data-newmem="'+id+'"]');const desEl=document.querySelector('[data-newdes="'+id+'"]');
+    const name=nameEl.value.trim(),des=desEl.value.trim()||"Operator";
+    if(!name){toast("Member naam likho");return;}
+    let team=null;S.departments.forEach(function(d){d.teams.forEach(function(t){if(t.id===id)team=t;});});
+    if(isDuplicateName(team.members,name)){toast("Ye naam already hai");return;}
+    team.members.push({id:uid("m"),name:name,designation:des});
+    persist();render();toast("Member add: "+name);return;}
+  const em=e.target.closest("[data-edit-mem]");
+  if(em){const id=em.getAttribute("data-edit-mem");
+    let mem=null;S.departments.forEach(function(d){d.teams.forEach(function(t){t.members.forEach(function(m){if(m.id===id)mem=m;});});});
+    const name=prompt("Member naam:",mem.name); if(name===null)return;
+    const des=prompt("Designation:",mem.designation||"");
+    if(name.trim()&&!isDuplicateName(allMembersFlat().map(function(x){return x.m;}).filter(function(m){return m.id!==id;}),name)){
+      mem.name=name.trim(); mem.designation=(des||"").trim()||mem.designation; persist();render();toast("Member update ho gaya");
+    } else if(name.trim()){toast("Ye naam already hai");} return;}
+  const dm=e.target.closest("[data-del-mem]");
+  if(dm){const id=dm.getAttribute("data-del-mem");
+    let mem=null;S.departments.forEach(function(d){d.teams.forEach(function(t){t.members.forEach(function(m){if(m.id===id)mem=m;});});});
+    if(confirm("Member '"+mem.name+"' ko remove kar dein?")){
+      S.departments.forEach(function(d){d.teams.forEach(function(t){t.members=t.members.filter(function(m){return m.id!==id;});});});
+      persist();render();toast("Member remove ho gaya");}return;}
+});
+document.getElementById("themeSel").addEventListener("change",function(){S.theme=this.value;persist();renderManage();});
+document.getElementById("bDemo").addEventListener("click",function(){seedDemo(S.week);demoForWeek(S.week);persist();render();toast("Demo Data load ho gaya (Ritik/Ajay/Dube)");});
+document.getElementById("bClear").addEventListener("click",function(){
+  if(confirm("Saara data (departments, teams, members, history) delete kar dein?")){
+    S.departments=[]; S.shifts={}; S.history={}; persist(); render(); toast("Sab clear ho gaya");
+  }
+});
+document.getElementById("hSearch").addEventListener("input",renderHistory);
+document.getElementById("hMonth").addEventListener("change",renderHistory);
+document.getElementById("hClear").addEventListener("click",function(){document.getElementById("hSearch").value="";document.getElementById("hMonth").value="";renderHistory();});
+document.getElementById("histGrid").addEventListener("click",function(e){
+  const v=e.target.closest("[data-hview]"), r=e.target.closest("[data-hrestore]"), d=e.target.closest("[data-hdel]");
+  if(v){viewHist=v.getAttribute("data-hview");switchTab("dashboard");window.scrollTo(0,0);return;}
+  if(r){const k=r.getAttribute("data-hrestore");const h=S.history[k];
+    if(h&&h.state){S.departments=JSON.parse(JSON.stringify(h.state.departments));S.shifts=JSON.parse(JSON.stringify(h.state.shifts));S.week=k;viewHist=null;persist();render();toast("History Restore ho gaya: "+k);}
+    return;}
+  if(d){const k=d.getAttribute("data-hdel");
+    if(confirm("Saved week "+k+" delete kar dein?")){delete S.history[k];if(viewHist===k)viewHist=null;persist();renderHistory();toast("History delete ho gayi");}
+    return;}
+});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&viewHist){viewHist=null;renderDashboard();}});
+
+/* ============ INIT ============ */
+load();
+if(!S.week) S.week=mondayOf(iso(new Date()));
+render();
+switchTab("dashboard");
+</script>
+</body>
+</html>
