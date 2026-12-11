@@ -1,1 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+<title>YugLife OS - Offline AI Assistant with Live Info | YugTools</title>
+<meta name="description" content="YugLife OS: free AI assistant that keeps working offline. Your notes, calculator and chat history stay on your device; it goes online only for live information like weather, gold rate and news. Hindi and English. No download.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="canonical" href="https://itsdolihemant.github.io/YugTools/yuglife-os/">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <button id="menubtn" type="button" aria-expanded="false" data-al="menu">&#9776;</button>
+  <a href="../" class="lg" data-al="ahome"><img class="logo" src="logo.webp" alt="YugMind AI logo" width="38" height="38"></a>
+  <div class="ttl"><h1>YugLife OS</h1><small data-i="sub"></small></div>
+  <span class="sp"></span>
+  <span id="netpill" title=""></span>
+  <a class="bk" href="../" title="Back to YugTools" aria-label="Back to YugTools">&#8592; YugTools</a>
+  <div id="infobox" hidden>
+    <div class="mi"><span data-i="webs"></span><button id="webtog" type="button"></button></div>
+    <div class="mi"><span data-i="cloud"></span><button id="aitog" type="button"></button></div>
+    <div class="mi"><span data-i="dark"></span><button id="theme" type="button"></button></div>
+    <div class="mi"><span data-i="alang"></span><select id="lang"></select></div>
+    <div class="mi wrap"><button id="bkdl" type="button" data-i="bkdl"></button><button id="bkrs" type="button" data-i="bkrs"></button><input type="file" id="bkfile" accept=".json,application/json" hidden></div>
+    <div class="mi"><span data-i="cityLbl"></span><input id="cityIn" type="text" maxlength="40" style="width:112px;padding:4px 7px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:13px"></div>
+    <div class="mi wrap"><input id="gkIn" type="password" autocomplete="off" data-ph="gkph" style="flex:1;min-width:0;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12.5px"><button id="gksave" type="button" data-i="gksave"></button></div>
+    <p class="mnote" data-i="gknote"></p>
+    <div class="mi wrap"><button id="clearchat" type="button" data-i="clear"></button></div>
+    <p id="mstat" aria-live="polite"></p>
+    <p class="mnote" data-i="priv"></p><p class="mnote" data-i="nohist"></p><p class="mnote" id="bknote" data-i="bknote"></p>
+  </div>
+</header>
+<div id="offbar" data-i="offbar"></div>
+<nav id="tabs">
+  <button type="button" data-tab="chat" class="on" data-i="tabChat"></button>
+  <button type="button" data-tab="notes" data-i="tabNotes"></button>
+</nav>
+<main>
+<section id="chat" class="on">
+  <div id="msgs" aria-live="polite"></div>
+  <form id="f" autocomplete="off">
+    <input id="q" type="text" enterkeyhint="send" data-ph="ph" data-al="ph">
+    <button type="submit" data-i="send"></button>
+  </form>
+</section>
+<section id="notes">
+  <div class="pane">
+    <div class="card">
+      <h3 data-i="notesH"></h3>
+      <p data-i="notesP"></p>
+      <textarea id="nin" data-ph="nph"></textarea>
+      <button class="btn" id="nadd" type="button" data-i="nadd"></button>
+    </div>
+    <div id="nlist"></div>
+  </div>
+</section>
 
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
