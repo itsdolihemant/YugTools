@@ -1,0 +1,49 @@
+name: Fix the store version labels
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix the version labels and publish
+        run: |
+          set -e
+          perl -0777 -i -pe 's{(id="modal-speed-test".*?>Version</div><div class="text-sm font-semibold text-white">)1\.4\.0<}{${1}1.0<}s' site/toolsStore.html
+          perl -0777 -i -pe 's{(id="modal-yuglifeos".*?>Version</div><div class="text-sm font-semibold text-white">)1\.0<}{${1}1.4.0<}s' site/toolsStore.html
+          echo "1.4.0 cells: $(grep -o -F '>Version</div><div class="text-sm font-semibold text-white">1.4.0<' site/toolsStore.html | wc -l)"
+          echo "1.0 cells: $(grep -o -F '>Version</div><div class="text-sm font-semibold text-white">1.0<' site/toolsStore.html | wc -l)"
+          test "$(grep -o -F '>Version</div><div class="text-sm font-semibold text-white">1.4.0<' site/toolsStore.html | wc -l)" = "1"
+          test "$(grep -o -F '>Version</div><div class="text-sm font-semibold text-white">1.0<' site/toolsStore.html | wc -l)" = "3"
+          git config user.name "Instinct Agent"
+          git config user.email "agent@instinct.com"
+          git rm -q .github/workflows/fix-store-version.yml
+          git add site/toolsStore.html
+          git commit -m "Store: YugLife OS 1.4.0 in its popup, Speed Test back to 1.0"
+          git push
+  deploy:
+    needs: patch
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp -r site/. _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
