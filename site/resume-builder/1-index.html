@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Interactive Resume Builder</title>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #334155;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-header {
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .app-header h1 {
+            font-size: 28px;
+            color: #eab308;
+            margin-bottom: 5px;
+        }
+
+        .app-header p {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        /* Form Container */
+        .builder-container {
+            width: 100%;
+            max-width: 950px;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            margin-bottom: 30px;
+        }
+
+        .form-section-title {
+            font-size: 17px;
+            color: #0d2040;
+            border-bottom: 2px solid #0d2040;
+            padding-bottom: 6px;
+            margin: 22px 0 15px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .form-section-title span {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        input, textarea, select {
+            padding: 9px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 13px;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #0d2040;
+            box-shadow: 0 0 0 3px rgba(13, 32, 64, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 65px;
+        }
+
+        .dynamic-card {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            position: relative;
+        }
+
+        .btn-add {
+            background-color: #16a34a;
+            color: #ffffff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .btn-add:hover { background-color: #15803d; }
+
+        .btn-remove {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11.5px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-remove:hover { background-color: #dc2626; }
+
+        /* Action & Backup Header */
+        .backup-bar {
+            background: #1e293b;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .backup-title {
+            color: #f8fafc;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .backup-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-backup {
+            background: #334155;
+            color: #fff;
+            border: 1px solid #475569;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12.5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .btn-backup:hover { background: #475569; }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-bottom: 25px;
+            width: 100%;
+            max-width: 210mm;
+        }
+
+        .btn-action {
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #ffffff;
+            transition: 0.3s;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .btn-pdf { background-color: #0d2040; }
+        .btn-word { background-color: #2563eb; }
+        .btn-whatsapp { background-color: #16a34a; }
+
+        .btn-action:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        /* LIVE RESUME PREVIEW (A4 Exact Layout) */
+        .preview-title {
+            color: #ffffff;
+            margin-bottom: 15px;
+            font-size: 20px;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .resume-container {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            display: flex;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 50px;
+        }
+
+        /* Left Sidebar Preview */
+        .sidebar {
+            width: 32%;
+            background-color: #0d2040;
+            color: #ffffff;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .profile-img {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #ffffff;
+            margin-bottom: 20px;
+            background: #1e293b;
+        }
+
+        .sidebar-section { width: 100%; margin-bottom: 18px; }
+
+        .sidebar-title {
+            color: #d4af37;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border-bottom: 1.5px solid #d4af37;
+            padding-bottom: 4px;
+            margin-bottom: 10px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 11.5px;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .contact-item i { color: #ffffff; width: 14px; margin-top: 2px; }
+
+        .personal-details table { width: 100%; font-size: 11.5px; border-collapse: collapse; }
+        .personal-details td { padding: 3px 0; vertical-align: top; }
+        .personal-details td:first-child { width: 45%; color: #cbd5e1; }
+
+        .sidebar-list { padding-left: 15px; font-size: 11.5px; line-height: 1.5; }
+        .sidebar-list li { margin-bottom: 3px; }
+
+        .hobbies-grid {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            margin-top: 8px;
+            gap: 10px;
+        }
+
+        .hobby-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .hobby-box i {
+            font-size: 22px;
+            color: #ffffff;
+        }
+
+        .hobby-box span {
+            font-size: 10.5px;
+            color: #e2e8f0;
+        }
+
+        /* Right Content Area Preview */
+        .main-content { width: 68%; padding: 30px 25px; color: #333333; }
+
+        .header { text-align: center; margin-bottom: 18px; }
+        .header h1 { color: #0d2040; font-size: 26px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        .header-icon { color: #d4af37; font-size: 18px; margin: 3px 0; }
+        .header h2 { color: #0d2040; font-size: 14px; font-weight: 700; text-transform: uppercase; }
+        .header p { font-size: 11px; font-weight: 600; color: #475569; }
+
+        .summary { font-size: 11px; line-height: 1.5; text-align: justify; margin-bottom: 20px; color: #1e293b; }
+
+        .main-section { margin-bottom: 16px; }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid #0d2040;
+            padding-bottom: 4px;
+            margin-bottom: 10px;
+        }
+
+        .section-header i { background-color: #0d2040; color: #ffffff; padding: 5px; border-radius: 50%; font-size: 11px; }
+        .section-header h3 { color: #0d2040; font-size: 13px; font-weight: 700; text-transform: uppercase; }
+
+        .timeline-item { display: flex; margin-bottom: 10px; }
+        .timeline-date { width: 28%; font-size: 11px; font-weight: 700; color: #0d2040; padding-right: 8px; }
+        .timeline-details { width: 72%; border-bottom: 1px dashed #cbd5e1; padding-bottom: 8px; }
+        .timeline-item:last-child .timeline-details { border-bottom: none; }
+
+        .job-title { font-size: 12px; font-weight: 700; color: #0d2040; }
+        .company-name { font-size: 11px; font-style: italic; font-weight: 600; color: #0d2040; margin-bottom: 3px; }
+        .details-list { padding-left: 15px; font-size: 10.5px; line-height: 1.4; color: #334155; }
+        .details-list li { margin-bottom: 2px; }
+
+        .declaration-footer { display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; margin-top: 15px; }
+        .signature-font { font-family: 'Brush Script MT', cursive, sans-serif; font-size: 22px; color: #0d2040; }
+
+        /* Print Optimization */
+        @media print {
+            body { background: #ffffff; padding: 0; }
+            .builder-container, .app-header, .action-bar, .preview-title, .backup-bar { display: none !important; }
+            .resume-container { box-shadow: none; width: 100%; height: 100%; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-header">
+        <h1>Pro Resume Builder & Editor</h1>
+        <p>Aapni details bharein, custom skills add karein, JSON backup rakhein aur live preview dekhein</p>
+    </div>
+
+    <!-- FORM CONTAINER -->
+    <div class="builder-container">
+
+        <!-- Backup and Restore Bar -->
+        <div class="backup-bar">
+            <div class="backup-title"><i class="fa-solid fa-database"></i> JSON Backup & Restore</div>
+            <div class="backup-buttons">
+                <button class="btn-backup" onclick="exportJSON()"><i class="fa-solid fa-download"></i> Backup (Export JSON)</button>
+                <button class="btn-backup" onclick="document.getElementById('jsonFileInput').click()"><i class="fa-solid fa-upload"></i> Restore (Import JSON)</button>
+                <input type="file" id="jsonFileInput" accept=".json" style="display: none;" onchange="importJSON(event)">
+            </div>
+        </div>
+        
+        <!-- Basic Info -->
+        <div class="form-section-title">
+            <span><i class="fa-solid fa-user"></i> Basic Information</span>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="f_name" value="TINKAL DAS" oninput="updateResume()">
+            </div>
+            <div class="form-group">
+                <label>Designation / Job Title</label>
+                <input type="text" id="f_title" value="SENIOR CDP CUM KITCHEN INCHARGE" oninput="updateResume()">
+            </div>
+            <div class="form-group">
+                <label>Subtitle / Sub-Header</label>
+                <input type="text" id="f_subtitle" value="10 Years of Experience in MultiCuisine | Kitchen Operations | Menu Planning" oninput="updateResume()">
+            </div>
+            <div class="form-group">
+                <label>Profile Photo</label>
+                <input type="file" accept="image/*" onchange="loadPhoto(event)">
+            </div>
+        </div>
+
+        <div class="form-group full-width" style="margin-top: 10px;">
+            <label>Professional Summary</label>
+            <textarea id="f_summary" oninput="updateResume()">Dedicated Chef with 10 years of experience in Indian, Tandoor, Chinese, and Continental cuisine. Skilled in kitchen operations, food preparation, inventory control, food safety, and maintaining high standards of quality and hygiene. A reliable team player committed to delivering exceptional guest satisfaction and continuously improving culinary excellence.</textarea>
+        </div>
+
+        <!-- Contact Info -->
+        <div class="form-section-title">
+            <span><i class="fa-solid fa-address-book"></i> Contact Details</span>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label>Phone Numbers</label>
+                <input type="text" id="f_phone" value="+918102115110 / +919661764408" oninput="updateResume()">
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="f_email" value="tinkairaj117@gmail.com" oninput="updateResume()">
+            </div>
+            <div class="form-group">
+                <label>Location / Address</label>
+                <input type="text" id="f_address" value="Vill- Mathakesho, PO- Nawadih Kakni, PS- Saraiyahat, District Dumka, Jharkhand, Pin Code 814151" oninput="updateResume()">
+            </div>
+        </div>
+
+        <!-- Personal Details -->
+        <div class="form-section-title">
+            <span><i class="fa-solid fa-id-card"></i> Personal Details</span>
+        </div>
+        <div class="form-grid">
+            <div class="form-group"><label>Father's Name</label><input type="text" id="f_father" value="Mr. Kishan Das" oninput="updateResume()"></div>
+            <div class="form-group"><label>Mother's Name</label><input type="text" id="f_mother" value="Ms. Kanti Devi" oninput="updateResume()"></div>
+            <div class="form-group"><label>Date of Birth</label><input type="text" id="f_dob" value="05-01-1993" oninput="updateResume()"></div>
+            <div class="form-group"><label>Gender</label><input type="text" id="f_gender" value="Male" oninput="updateResume()"></div>
+            <div class="form-group"><label>Nationality</label><input type="text" id="f_nationality" value="Indian" oninput="updateResume()"></div>
+            <div class="form-group"><label>Marital Status</label><input type="text" id="f_marital" value="Married" oninput="updateResume()"></div>
+        </div>
+
+        <!-- DYNAMIC SKILL CATEGORIES -->
+        <div class="form-section-title">
+            <span><i class="fa-solid fa-layer-group"></i> Dynamic Skills & Categories</span>
+            <button class="btn-add" onclick="addSkillCategory()"><i class="fa-solid fa-plus"></i> Add New Skill Category</button>
+        </div>
+        <div id="skills_categories_container">
+            <!-- Dynamic Skill Categories will be appended here -->
+        </div>
+
+        <!-- Languages -->
+        <div class="form-section-title">
+            <span><i class="fa-solid fa-language"></i> Languages</span>
+        </div>
+        <div class="form-group full-width">
+            <label>Languages Spoken (Comma Separated)</label>
+            <input type="text" id="f_languages" value="Hindi, English" oninput="updateResume()">
+        </div>
+
+        <!-- Hobbies & Interests -->
+        <div class="form-section-title">
+            <span><i class="fa-solid fa-icons"></i> Hobbies & Interests</span>
+            <button class="btn-add" onclick="addHobby()"><i class="fa-solid fa-plus"></i> Add Hobby</button>
+        </div>
+        <div id="hobbies_container" class="form-grid">
+            <!-- Hobbies appended here -->
+        </div>
+
+        <!-- Work Experience (Dynamic) -->
+        <div class="form-section-title">
+            <span><i class="fa-solid fa-briefcase"></i> Work Experience</span>
+            <button class="btn-add" onclick="addExperience()"><i class="fa-solid fa-plus"></i> Add Experience</button>
+        </div>
+        <div id="experience_container">
+            <!-- Experience items appended dynamically -->
+        </div>
+
+        <!-- Education (Dynamic) -->
+        <div class="form-section-title">
+            <span><i class="fa-solid fa-graduation-cap"></i> Education</span>
+            <button class="btn-add" onclick="addEducation()"><i class="fa-solid fa-plus"></i> Add Education</button>
+        </div>
+        <div id="education_container">
+            <!-- Education items appended dynamically -->
+        </div>
+
+        <!-- Professional Duties (Dynamic) -->
+        <div class="form-section-title">
+            <span><i class="fa-solid fa-list-check"></i> Professional Duties / Responsibilities</span>
+        </div>
+        <div class="form-group full-width">
+            <label>Duties (Har nayi line ek point banegi)</label>
+            <textarea id="f_duties" oninput="updateResume()">Cooking up tasty, nutritious and well-balanced meals for customers.
+Assisting in the basic preparation of food under supervision.
+Deciding on the quantities of food to be cooked and portion size.
+Creating dishes for clients with special dietary or cultural needs.
+Ensuring kitchen staff wears appropriate clothing and headwear.
+Maintaining correct level of fresh, frozen and dried foods in store room.</textarea>
+        </div>
+
+        <!-- Declaration -->
+        <div class="form-section-title">
+            <span><i class="fa-solid fa-file-signature"></i> Declaration & Footer</span>
+        </div>
+        <div class="form-grid">
+            <div class="form-group"><label>Place</label><input type="text" id="f_place" value="" oninput="updateResume()"></div>
+            <div class="form-group"><label>Date</label><input type="text" id="f_date" value="" oninput="updateResume()"></div>
+        </div>
+    </div>
+
+    <!-- ACTION BUTTONS -->
+    <div class="action-bar">
+        <button class="btn-action btn-pdf" onclick="window.print()">
+            <i class="fa-solid fa-file-pdf"></i> Download PDF
+        </button>
+        <button class="btn-action btn-word" onclick="downloadWord()">
+            <i class="fa-solid fa-file-word"></i> Download Word (.doc)
+        </button>
+        <button class="btn-action btn-whatsapp" onclick="shareWhatsApp()">
+            <i class="fa-brands fa-whatsapp"></i> Share via WhatsApp
+        </button>
+    </div>
+
+    <h2 class="preview-title">Live Resume Preview</h2>
+
+    <!-- RESUME LIVE PREVIEW CONTAINER -->
+    <div class="resume-container" id="resume_preview">
+        <!-- SIDEBAR -->
+        <div class="sidebar">
+            <img src="https://via.placeholder.com/150" id="p_photo" class="profile-img" alt="Photo">
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">Contact</div>
+                <div class="contact-item"><i class="fa-solid fa-phone"></i><span id="p_phone"></span></div>
+                <div class="contact-item"><i class="fa-solid fa-envelope"></i><span id="p_email"></span></div>
+                <div class="contact-item"><i class="fa-solid fa-location-dot"></i><span id="p_address"></span></div>
+            </div>
+
+            <div class="sidebar-section personal-details">
+                <div class="sidebar-title">Personal Details</div>
+                <table>
+                    <tr><td>Father's Name</td><td>: <span id="p_father"></span></td></tr>
+                    <tr><td>Mother's Name</td><td>: <span id="p_mother"></span></td></tr>
+                    <tr><td>Date of Birth</td><td>: <span id="p_dob"></span></td></tr>
+                    <tr><td>Gender</td><td>: <span id="p_gender"></span></td></tr>
+                    <tr><td>Nationality</td><td>: <span id="p_nationality"></span></td></tr>
+                    <tr><td>Marital Status</td><td>: <span id="p_marital"></span></td></tr>
+                </table>
+            </div>
+
+            <!-- DYNAMIC SKILL CATEGORIES PREVIEW AREA -->
+            <div id="p_skills_container"></div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-title">Languages</div>
+                <ul class="sidebar-list" id="p_languages"></ul>
+            </div>
+
+            <div class="sidebar-section" id="p_hobbies_section">
+                <div class="sidebar-title">Hobbies & Interests</div>
+                <div class="hobbies-grid" id="p_hobbies"></div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <div class="main-content">
+            <div class="header">
+                <h1 id="p_name"></h1>
+                <div class="header-icon"><i class="fa-solid fa-utensils"></i></div>
+                <h2 id="p_title"></h2>
+                <p id="p_subtitle"></p>
+            </div>
+
+            <div class="summary" id="p_summary"></div>
+
+            <div class="main-section">
+                <div class="section-header">
+                    <i class="fa-solid fa-briefcase"></i>
+                    <h3>Professional Experience</h3>
+                </div>
+                <div id="p_experiences"></div>
+            </div>
+
+            <div class="main-section" id="p_duties_section">
+                <div class="section-header">
+                    <i class="fa-solid fa-list-check"></i>
+                    <h3>Professional Duties</h3>
+                </div>
+                <ul class="details-list" id="p_duties"></ul>
+            </div>
+
+            <div class="main-section">
+                <div class="section-header">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    <h3>Education</h3>
+                </div>
+                <div id="p_educations"></div>
+            </div>
+
+            <div class="main-section">
+                <div class="section-header">
+                    <i class="fa-solid fa-file-lines"></i>
+                    <h3>Declaration</h3>
+                </div>
+                <div style="font-size: 11px; color: #334155;">I hereby declare that the above information is true to the best of my knowledge and belief.</div>
+                <div class="declaration-footer">
+                    <div>
+                        <p>Place : <span id="p_place"></span></p>
+                        <p>Date : <span id="p_date"></span></p>
+                    </div>
+                    <div style="text-align: center;">
+                        <span class="signature-font" id="p_sig_name"></span>
+                        <p>(<span id="p_sig_sub"></span>)</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Initial Default Data Replaced with Exact PDF Data
+        const initialSkillCategories = [
+            {
+                title: "Key Skills",
+                skills: "Indian Cuisine, Tandoor Specialities, Chinese Cuisine, Continental Cuisine, Menu Planning & Development, Kitchen Management, Food Costing & Control, Inventory Management, Hygiene & Food Safety, Team Leadership, Quality Control, Customer Satisfaction"
+            }
+        ];
+
+        const initialHobbies = [
+            { icon: "fa-cricket-bat-ball", name: "Cricket" },
+            { icon: "fa-headphones", name: "Music" }
+        ];
+
+        const initialExperience = [
+            { 
+                duration: "Jan 2016 –\nMar 2021", 
+                title: "Chef De Partie (CDP)", 
+                company: "Barbeque Nation, Nasik", 
+                details: "Prepared high-quality Indian, Tandoor, and Continental dishes as per company standards.\nMaintained consistency in food taste, quality, and presentation.\nEnsured proper food hygiene and safety standards in the kitchen.\nManaged food preparation during peak hours while maintaining timely service.\nMonitored stock levels and coordinated with the store department for inventory requirements.\nMinimized food wastage through proper planning and portion control.\nWorked closely with the Head Chef to ensure smooth kitchen operations.\nTrained and guided junior kitchen staff in food preparation and kitchen discipline.\nMaintained cleanliness of kitchen equipment and workstations at all times.\nFollowed standard recipes and company SOPs to ensure guest satisfaction." 
+            },
+            { 
+                duration: "Apr 2021 –\nAug 2023", 
+                title: "Chef De Partie (CDP)", 
+                company: "Haldiram, Mumbai", 
+                details: "Supervised daily kitchen operations and ensured smooth workflow.\nPrepared high-quality dishes while maintaining consistency in taste and presentation.\nEnsured compliance with food safety, hygiene, and sanitation standards.\nMonitored food quality and maintained proper portion control.\nCoordinated with the kitchen team to ensure timely food preparation and service.\nAssisted the Head Chef in menu execution and daily kitchen planning.\nManaged inventory, stock rotation, and proper storage of food items.\nReduced food wastage through effective planning and efficient kitchen practices.\nTrained junior chefs and kitchen staff on food preparation and hygiene standards.\nMaintained discipline, cleanliness, and organization throughout the kitchen." 
+            },
+            { 
+                duration: "Sep 2023 –\nPresent", 
+                title: "Chef De Partie (CDP)", 
+                company: "Onora Hospitality Pvt. Ltd., Goa", 
+                details: "Led kitchen operations and ensured smooth coordination among team members.\nMaintained high standards of food quality, hygiene, and presentation.\nSupervised food preparation and ensured timely service during busy hours.\nAssisted the Executive Chef in menu planning and daily kitchen operations.\nManaged inventory, stock control, and proper storage of food items.\nEnsured compliance with food safety and sanitation standards.\nTrained and guided junior chefs to improve kitchen efficiency.\nReduced food wastage through proper planning and portion control.\nMaintained discipline and cleanliness throughout the kitchen.\nFocused on delivering excellent food quality and guest satisfaction." 
+            }
+        ];
+
+        const initialEducation = [
+            { year: "2011", title: "10th (Matriculation)", institute: "RK High School, Saraiyahat, Dumka, Jharkhand" },
+            { year: "2013", title: "12th (Intermediate)", institute: "BN JHA Memorial Inter College, Devghar, Jharkhand" },
+            { year: "2014 – 2015", title: "Diploma in Hotel Management", institute: "Institute of Science & Management, Pundag, Ranchi, Jharkhand" },
+            { year: "06 June 2014 –\n27 Nov 2014", title: "Industrial Training", institute: "The Aananda Imperial\nAddress: Vyapar Vihar Road, near FCI Chowk, Bilaspur, Chhattisgarh, 495001" }
+        ];
+
+        // Load Photo
+        function loadPhoto(event) {
+            const img = document.getElementById('p_photo');
+            img.src = URL.createObjectURL(event.target.files[0]);
+        }
+
+        // Dynamic Skill Category Management
+        function addSkillCategory(data = { title: '', skills: '' }) {
+            const container = document.getElementById('skills_categories_container');
+            const div = document.createElement('div');
+            div.className = 'dynamic-card';
+            div.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                    <label style="font-weight:700; color:#0d2040;">Skill Section Title</label>
+                    <button class="btn-remove" onclick="this.closest('.dynamic-card').remove(); updateResume();"><i class="fa-solid fa-trash"></i> Delete Category</button>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><input type="text" class="skill_cat_title" value="${data.title}" placeholder="e.g., Key Skills, Technical Skills, Tools" oninput="updateResume()"></div>
+                    <div class="form-group full-width">
+                        <label>Skills (Comma Separated)</label>
+                        <textarea class="skill_cat_items" oninput="updateResume()" placeholder="Skill 1, Skill 2, Skill 3">${data.skills}</textarea>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+            updateResume();
+        }
+
+        // Dynamic Hobbies Management
+        function addHobby(data = { icon: 'fa-heart', name: '' }) {
+            const container = document.getElementById('hobbies_container');
+            const div = document.createElement('div');
+            div.className = 'dynamic-card';
+            div.style.padding = '10px';
+            div.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                    <label>Hobby</label>
+                    <button class="btn-remove" onclick="this.closest('.dynamic-card').remove(); updateResume();"><i class="fa-solid fa-trash"></i></button>
+                </div>
+                <div class="form-group" style="margin-bottom:5px;">
+                    <select class="hobby_icon" onchange="updateResume()">
+                        <option value="fa-cricket-bat-ball" ${data.icon==='fa-cricket-bat-ball'?'selected':''}>Cricket</option>
+                        <option value="fa-headphones" ${data.icon==='fa-headphones'?'selected':''}>Music</option>
+                        <option value="fa-plane" ${data.icon==='fa-plane'?'selected':''}>Travel</option>
+                        <option value="fa-book" ${data.icon==='fa-book'?'selected':''}>Reading</option>
+                        <option value="fa-camera" ${data.icon==='fa-camera'?'selected':''}>Photography</option>
+                        <option value="fa-gamepad" ${data.icon==='fa-gamepad'?'selected':''}>Gaming</option>
+                        <option value="fa-utensils" ${data.icon==='fa-utensils'?'selected':''}>Cooking</option>
+                        <option value="fa-heart" ${data.icon==='fa-heart'?'selected':''}>General / Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <input type="text" class="hobby_name" value="${data.name}" placeholder="Hobby Name" oninput="updateResume()">
+                </div>
+            `;
+            container.appendChild(div);
+            updateResume();
+        }
+
+        // Dynamic Experience Row
+        function addExperience(data = { duration: '', title: '', company: '', details: '' }) {
+            const container = document.getElementById('experience_container');
+            const div = document.createElement('div');
+            div.className = 'dynamic-card';
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                    <label style="font-weight:700;">Experience Record</label>
+                    <button class="btn-remove" onclick="this.closest('.dynamic-card').remove(); updateResume();"><i class="fa-solid fa-trash"></i> Remove</button>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Duration</label><input type="text" class="exp_duration" value="${data.duration}" oninput="updateResume()"></div>
+                    <div class="form-group"><label>Job Title</label><input type="text" class="exp_title" value="${data.title}" oninput="updateResume()"></div>
+                    <div class="form-group"><label>Company & Location</label><input type="text" class="exp_company" value="${data.company}" oninput="updateResume()"></div>
+                    <div class="form-group full-width"><label>Responsibilities (Har nayi line ek bullet point)</label><textarea class="exp_details" oninput="updateResume()">${data.details}</textarea></div>
+                </div>
+            `;
+            container.appendChild(div);
+            updateResume();
+        }
+
+        // Dynamic Education Row
+        function addEducation(data = { year: '', title: '', institute: '' }) {
+            const container = document.getElementById('education_container');
+            const div = document.createElement('div');
+            div.className = 'dynamic-card';
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                    <label style="font-weight:700;">Education Record</label>
+                    <button class="btn-remove" onclick="this.closest('.dynamic-card').remove(); updateResume();"><i class="fa-solid fa-trash"></i> Remove</button>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group"><label>Year</label><input type="text" class="edu_year" value="${data.year}" oninput="updateResume()"></div>
+                    <div class="form-group"><label>Degree / Qualification</label><input type="text" class="edu_title" value="${data.title}" oninput="updateResume()"></div>
+                    <div class="form-group"><label>School / College / Institute</label><input type="text" class="edu_institute" value="${data.institute}" oninput="updateResume()"></div>
+                </div>
+            `;
+            container.appendChild(div);
+            updateResume();
+        }
+
+        // MAIN UPDATE FUNCTION
+        function updateResume() {
+            document.getElementById('p_name').innerText = document.getElementById('f_name').value;
+            document.getElementById('p_sig_name').innerText = document.getElementById('f_name').value;
+            document.getElementById('p_sig_sub').innerText = document.getElementById('f_name').value;
+            document.getElementById('p_title').innerText = document.getElementById('f_title').value;
+            document.getElementById('p_subtitle').innerText = document.getElementById('f_subtitle').value;
+            document.getElementById('p_summary').innerText = document.getElementById('f_summary').value;
+
+            document.getElementById('p_phone').innerText = document.getElementById('f_phone').value;
+            document.getElementById('p_email').innerText = document.getElementById('f_email').value;
+            document.getElementById('p_address').innerText = document.getElementById('f_address').value;
+
+            document.getElementById('p_father').innerText = document.getElementById('f_father').value;
+            document.getElementById('p_mother').innerText = document.getElementById('f_mother').value;
+            document.getElementById('p_dob').innerText = document.getElementById('f_dob').value;
+            document.getElementById('p_gender').innerText = document.getElementById('f_gender').value;
+            document.getElementById('p_nationality').innerText = document.getElementById('f_nationality').value;
+            document.getElementById('p_marital').innerText = document.getElementById('f_marital').value;
+
+            document.getElementById('p_place').innerText = document.getElementById('f_place').value;
+            document.getElementById('p_date').innerText = document.getElementById('f_date').value;
+
+            // Render Dynamic Skill Categories
+            const skillsContainer = document.getElementById('p_skills_container');
+            skillsContainer.innerHTML = '';
+            document.querySelectorAll('#skills_categories_container .dynamic-card').forEach(card => {
+                const title = card.querySelector('.skill_cat_title').value.trim();
+                const itemsText = card.querySelector('.skill_cat_items').value;
+                const items = itemsText.split(',').filter(i => i.trim() !== '');
+
+                if (title !== '' || items.length > 0) {
+                    let listHtml = items.map(item => `<li>${item.trim()}</li>`).join('');
+                    skillsContainer.innerHTML += `
+                        <div class="sidebar-section">
+                            <div class="sidebar-title">${title || 'Skills'}</div>
+                            <ul class="sidebar-list">${listHtml}</ul>
+                        </div>
+                    `;
+                }
+            });
+
+            // Render Languages
+            const langVal = document.getElementById('f_languages').value.split(',').filter(i => i.trim() !== '');
+            document.getElementById('p_languages').innerHTML = langVal.map(l => `<li>${l.trim()}</li>`).join('');
+
+            // Render Hobbies
+            const hobbiesContainer = document.getElementById('p_hobbies');
+            hobbiesContainer.innerHTML = '';
+            let hobbyCount = 0;
+            document.querySelectorAll('#hobbies_container .dynamic-card').forEach(card => {
+                const icon = card.querySelector('.hobby_icon').value;
+                const name = card.querySelector('.hobby_name').value.trim();
+                if (name) {
+                    hobbyCount++;
+                    hobbiesContainer.innerHTML += `
+                        <div class="hobby-box">
+                            <i class="fa-solid ${icon}"></i>
+                            <span>${name}</span>
+                        </div>
+                    `;
+                }
+            });
+            document.getElementById('p_hobbies_section').style.display = hobbyCount > 0 ? 'block' : 'none';
+
+            // Render Work Experiences
+            const expContainer = document.getElementById('p_experiences');
+            expContainer.innerHTML = '';
+            document.querySelectorAll('#experience_container .dynamic-card').forEach(card => {
+                const duration = card.querySelector('.exp_duration').value.replace(/\n/g, '<br>');
+                const title = card.querySelector('.exp_title').value;
+                const company = card.querySelector('.exp_company').value;
+                const details = card.querySelector('.exp_details').value.split('\n').filter(p => p.trim() !== '');
+
+                let listHtml = details.map(d => `<li>${d}</li>`).join('');
+
+                expContainer.innerHTML += `
+                    <div class="timeline-item">
+                        <div class="timeline-date">${duration}</div>
+                        <div class="timeline-details">
+                            <div class="job-title">${title}</div>
+                            <div class="company-name">${company}</div>
+                            <ul class="details-list">${listHtml}</ul>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Render Duties
+            const dutiesList = document.getElementById('f_duties').value.split('\n').filter(d => d.trim() !== '');
+            document.getElementById('p_duties').innerHTML = dutiesList.map(d => `<li>${d}</li>`).join('');
+            document.getElementById('p_duties_section').style.display = dutiesList.length > 0 ? 'block' : 'none';
+
+            // Render Education
+            const eduContainer = document.getElementById('p_educations');
+            eduContainer.innerHTML = '';
+            document.querySelectorAll('#education_container .dynamic-card').forEach(card => {
+                const year = card.querySelector('.edu_year').value.replace(/\n/g, '<br>');
+                const title = card.querySelector('.edu_title').value;
+                const institute = card.querySelector('.edu_institute').value.replace(/\n/g, '<br>');
+
+                eduContainer.innerHTML += `
+                    <div class="timeline-item">
+                        <div class="timeline-date">${year}</div>
+                        <div class="timeline-details">
+                            <div class="job-title">${title}</div>
+                            <div class="company-name">${institute}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // EXPORT DATA TO JSON FILE (BACKUP)
+        function exportJSON() {
+            const data = {
+                basicInfo: {
+                    name: document.getElementById('f_name').value,
+                    title: document.getElementById('f_title').value,
+                    subtitle: document.getElementById('f_subtitle').value,
+                    summary: document.getElementById('f_summary').value,
+                    phone: document.getElementById('f_phone').value,
+                    email: document.getElementById('f_email').value,
+                    address: document.getElementById('f_address').value,
+                    father: document.getElementById('f_father').value,
+                    mother: document.getElementById('f_mother').value,
+                    dob: document.getElementById('f_dob').value,
+                    gender: document.getElementById('f_gender').value,
+                    nationality: document.getElementById('f_nationality').value,
+                    marital: document.getElementById('f_marital').value,
+                    languages: document.getElementById('f_languages').value,
+                    duties: document.getElementById('f_duties').value,
+                    place: document.getElementById('f_place').value,
+                    date: document.getElementById('f_date').value
+                },
+                skillCategories: [],
+                hobbies: [],
+                experiences: [],
+                educations: []
+            };
+
+            // Gather Skills
+            document.querySelectorAll('#skills_categories_container .dynamic-card').forEach(card => {
+                data.skillCategories.push({
+                    title: card.querySelector('.skill_cat_title').value,
+                    skills: card.querySelector('.skill_cat_items').value
+                });
+            });
+
+            // Gather Hobbies
+            document.querySelectorAll('#hobbies_container .dynamic-card').forEach(card => {
+                data.hobbies.push({
+                    icon: card.querySelector('.hobby_icon').value,
+                    name: card.querySelector('.hobby_name').value
+                });
+            });
+
+            // Gather Experiences
+            document.querySelectorAll('#experience_container .dynamic-card').forEach(card => {
+                data.experiences.push({
+                    duration: card.querySelector('.exp_duration').value,
+                    title: card.querySelector('.exp_title').value,
+                    company: card.querySelector('.exp_company').value,
+                    details: card.querySelector('.exp_details').value
+                });
+            });
+
+            // Gather Educations
+            document.querySelectorAll('#education_container .dynamic-card').forEach(card => {
+                data.educations.push({
+                    year: card.querySelector('.edu_year').value,
+                    title: card.querySelector('.edu_title').value,
+                    institute: card.querySelector('.edu_institute').value
+                });
+            });
+
+            const jsonStr = JSON.stringify(data, null, 2);
+            const blob = new Blob([jsonStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Resume_Backup_${document.getElementById('f_name').value.replace(/\s+/g, '_')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // IMPORT DATA FROM JSON FILE (RESTORE)
+        function importJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    
+                    if (data.basicInfo) {
+                        document.getElementById('f_name').value = data.basicInfo.name || '';
+                        document.getElementById('f_title').value = data.basicInfo.title || '';
+                        document.getElementById('f_subtitle').value = data.basicInfo.subtitle || '';
+                        document.getElementById('f_summary').value = data.basicInfo.summary || '';
+                        document.getElementById('f_phone').value = data.basicInfo.phone || '';
+                        document.getElementById('f_email').value = data.basicInfo.email || '';
+                        document.getElementById('f_address').value = data.basicInfo.address || '';
+                        document.getElementById('f_father').value = data.basicInfo.father || '';
+                        document.getElementById('f_mother').value = data.basicInfo.mother || '';
+                        document.getElementById('f_dob').value = data.basicInfo.dob || '';
+                        document.getElementById('f_gender').value = data.basicInfo.gender || '';
+                        document.getElementById('f_nationality').value = data.basicInfo.nationality || '';
+                        document.getElementById('f_marital').value = data.basicInfo.marital || '';
+                        document.getElementById('f_languages').value = data.basicInfo.languages || '';
+                        document.getElementById('f_duties').value = data.basicInfo.duties || '';
+                        document.getElementById('f_place').value = data.basicInfo.place || '';
+                        document.getElementById('f_date').value = data.basicInfo.date || '';
+                    }
+
+                    // Reset and Populate Containers
+                    document.getElementById('skills_categories_container').innerHTML = '';
+                    if (data.skillCategories) data.skillCategories.forEach(cat => addSkillCategory(cat));
+
+                    document.getElementById('hobbies_container').innerHTML = '';
+                    if (data.hobbies) data.hobbies.forEach(hob => addHobby(hob));
+
+                    document.getElementById('experience_container').innerHTML = '';
+                    if (data.experiences) data.experiences.forEach(exp => addExperience(exp));
+
+                    document.getElementById('education_container').innerHTML = '';
+                    if (data.educations) data.educations.forEach(edu => addEducation(edu));
+
+                    updateResume();
+                    alert("Resume Backup data successfully restore ho gaya hai!");
+                } catch (err) {
+                    alert("Kharab JSON File: Kripya sahi backup file upload karein.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Export to Word (.doc)
+        function downloadWord() {
+            const content = document.getElementById('resume_preview').innerHTML;
+            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' "+
+                "xmlns:w='urn:schemas-microsoft-com:office:word' "+
+                "xmlns='http://www.w3.org/TR/REC-html40'>"+
+                "<head><meta charset='utf-8'><title>Resume</title></head><body>";
+            const footer = "</body></html>";
+            const sourceHTML = header + content + footer;
+
+            const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
+            const fileDownload = document.createElement("a");
+            document.body.appendChild(fileDownload);
+            fileDownload.href = source;
+            fileDownload.download = `${document.getElementById('f_name').value}_Resume.doc`;
+            fileDownload.click();
+            document.body.removeChild(fileDownload);
+        }
+
+        // Share via WhatsApp
+        function shareWhatsApp() {
+            const name = document.getElementById('f_name').value;
+            const text = `Namaste! Maine Pro Resume Builder se apna Resume create kiya hai. Candidate Name: ${name}.`;
+            const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+            window.open(url, '_blank');
+        }
+
+        // App Initialization
+        window.onload = function() {
+            initialSkillCategories.forEach(cat => addSkillCategory(cat));
+            initialHobbies.forEach(hob => addHobby(hob));
+            initialExperience.forEach(exp => addExperience(exp));
+            initialEducation.forEach(edu => addEducation(edu));
+            updateResume();
+        };
+    </script>
+</body>
+</html>
