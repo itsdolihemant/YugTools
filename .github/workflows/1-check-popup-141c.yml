@@ -1,0 +1,178 @@
+name: Prove the Vault popup-first back step in 1.4.1 (menu run)
+
+# Check only: installs the published 1.4.1 release, unlocks the Vault with a test PIN, opens the
+# Vault menu, and checks that the first back closes the menu and the second leaves the Vault.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the published APK
+        run: |
+          curl --proto '=https' -fsSL -o /tmp/app.apk "https://github.com/itsdolihemant/YugTools/releases/download/yuglifeos-v1.4.1/1-yuglifeos-1.4.1.apk"
+          echo "083d07b8ab7943e3e52fcf3cf6213819  /tmp/app.apk" | md5sum -c -
+          ls -l /tmp/app.apk
+      - name: Write the check script
+        run: |
+          cat > "$GITHUB_WORKSPACE/checks.sh" <<'EOS'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          PKG=in.yugtools.yuglifeos
+          ADACT=com.google.android.gms.ads.AdActivity
+          mkdir -p out
+          exec > >(tee out/summary.txt) 2>&1
+          fail=0
+          shot(){ adb exec-out screencap -p > "out/$1.png"; }
+          focus(){ adb shell dumpsys window | grep -m1 mCurrentFocus || true; }
+          adup(){ focus | grep -q "$ADACT"; }
+          in_app(){ focus | grep -q "$PKG"; }
+          ui(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; }
+          vis(){ ui; python3 - "$1" <<'PY'
+          import xml.etree.ElementTree as E, sys, re
+          pat=re.compile(sys.argv[1], re.I)
+          try:
+              root=E.parse('/tmp/ui.xml')
+          except Exception:
+              sys.exit(1)
+          for n in root.iter('node'):
+              b=list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+              if len(b)!=4: continue
+              if b[2]<=b[0] or b[3]<=b[1]: continue
+              if b[0]>=360 or b[1]>=760 or b[2]<=0 or b[3]<=0: continue
+              if any(pat.search(n.get(k,'')) for k in ('text','content-desc')):
+                  sys.exit(0)
+          sys.exit(1)
+          PY
+          }
+          wait_vis(){ local i; for i in $(seq 1 "${2:-20}"); do if vis "$1"; then return 0; fi; sleep 1; done; return 1; }
+          wait_gone(){ local i; for i in $(seq 1 "${1:-10}"); do if ! in_app; then return 0; fi; sleep 1; done; return 1; }
+          tap_node(){ ui; local xy; xy=$(python3 - "$1" <<'PY'
+          import xml.etree.ElementTree as E, sys, re
+          pat=re.compile(sys.argv[1], re.I)
+          for n in E.parse('/tmp/ui.xml').iter('node'):
+              b=list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+              if len(b)!=4: continue
+              if b[2]<=b[0] or b[3]<=b[1]: continue
+              if b[0]>=360 or b[1]>=760 or b[2]<=0 or b[3]<=0: continue
+              if any(pat.search(n.get(k,'')) for k in ('text','content-desc')):
+                  print((b[0]+b[2])//2,(b[1]+b[3])//2); break
+          PY
+          ); if [[ -z "$xy" ]]; then echo "NOT FOUND: $1"; return 1; fi; echo "tap $1 at $xy"; read -r x y <<<"$xy"; adb shell input tap "$x" "$y"; sleep 2; }
+          # WebView inputs show up in the uiautomator dump as EditText nodes, so the PIN fields can be
+          # addressed by class and index instead of guessed coordinates.
+          tap_edit(){ ui; local xy; xy=$(python3 - "$1" <<'PY'
+          import xml.etree.ElementTree as E, sys, re
+          idx=int(sys.argv[1]); hits=[]
+          for n in E.parse('/tmp/ui.xml').iter('node'):
+              b=list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+              if len(b)!=4: continue
+              if b[2]<=b[0] or b[3]<=b[1]: continue
+              if b[0]>=360 or b[1]>=760 or b[2]<=0 or b[3]<=0: continue
+              if 'edittext' in n.get('class','').lower(): hits.append(((b[0]+b[2])//2,(b[1]+b[3])//2))
+          if len(hits)<=idx: sys.exit(1)
+          print(*hits[idx])
+          PY
+          ); if [[ -z "$xy" ]]; then echo "NO EDIT FIELD $1"; return 1; fi; echo "tap edit field $1 at $xy"; read -r x y <<<"$xy"; adb shell input tap "$x" "$y"; sleep 1; }
+          dismiss_ad(){ local n=0; while adup && [ $n -lt 6 ]; do n=$((n+1)); shot "ad-$n"; if tap_node 'Close|✕|✖|Dismiss|Skip'; then sleep 2; else adb shell input keyevent KEYCODE_BACK; sleep 2; fi; done; if adup; then echo "FAIL: an ad would not close"; fail=1; fi; }
+          launch(){ adb shell am force-stop "$PKG"; sleep 2; adb shell am start -W -n "$PKG/.SplashActivity" >/dev/null 2>&1; sleep 8; dismiss_ad; wait_vis 'Total Net Worth' 20 || echo 'WARN: the dashboard took long to show'; }
+          back(){ adb shell input keyevent KEYCODE_BACK; sleep 3; }
+          open_vault(){ adb shell input tap 22 60; sleep 2; if tap_node 'Vault'; then sleep 3; return 0; fi; return 1; }
+
+          echo "=== install the published 1.4.1 ==="
+          adb install -t /tmp/app.apk >/dev/null
+          adb shell dumpsys package "$PKG" | sed -n '/versionCode=/{p;q;}'
+          adb shell wm size 360x760; adb shell wm density 160; sleep 3
+          adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
+          adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+
+          echo "=== T1: back on the dashboard still exits the app ==="
+          launch
+          if vis 'Total Net Worth'; then echo 'PASS: the dashboard is showing'; else echo 'FAIL: the dashboard did not render'; fail=1; fi
+          back
+          if wait_gone 10; then echo 'PASS: back from the dashboard closed the app'; else echo 'FAIL: the app stayed open on back from the dashboard'; fail=1; fi
+
+          echo "=== T2: back from the Vault (locked) returns to the OS ==="
+          launch
+          open_vault || { echo 'FAIL: could not open the Vault'; fail=1; }
+          wait_vis 'Set PIN|Total Secured Items' 15 || echo 'WARN: the Vault was slow to show'
+          dismiss_ad
+          shot 1-vault-locked
+          back
+          if in_app; then echo 'PASS: the app is still running after back from the Vault'; else echo 'FAIL: the whole app closed on back from the Vault'; fail=1; fi
+          if wait_vis 'Alerts|Switch theme' 10; then echo 'PASS: back from the Vault landed on the OS'; else echo 'FAIL: back from the Vault did not land on the OS'; fail=1; fi
+          shot 2-after-back-from-vault
+
+          echo "=== T3: unlock the Vault with a test PIN, open the Vault menu, back closes the menu first ==="
+          launch
+          open_vault || { echo 'FAIL: could not open the Vault again'; fail=1; }
+          wait_vis 'Set PIN|Total Secured Items' 15 || echo 'WARN: the Vault was slow to show'
+          dismiss_ad
+          if vis 'Set PIN'; then
+            if tap_edit 0; then adb shell input text '123456'; sleep 1; else echo 'FAIL: the first PIN field was not found'; fail=1; fi
+            if tap_edit 1; then adb shell input text '123456'; sleep 1; else echo 'FAIL: the second PIN field was not found'; fail=1; fi
+            shot 3-pin-typed
+            tap_node 'Set PIN' || echo 'FAIL: the Set PIN button was not found'
+            sleep 6; dismiss_ad; sleep 2
+          fi
+          shot 4-vault-unlocked
+          if vis 'Set PIN'; then echo 'FAIL: the Vault stayed on the setup screen'; fail=1; else echo 'PASS: the Vault is unlocked'; fi
+          adb shell input tap 35 60; sleep 3
+          if ! vis 'Vault Menu'; then adb shell input tap 35 60; sleep 3; fi
+          shot 5-vault-menu
+          if wait_vis 'Vault Menu' 8; then
+            echo 'PASS: the Vault menu opened'
+            back
+            if ! in_app; then echo 'FAIL: the app closed on back inside the Vault'; fail=1; fi
+            if vis 'Vault Menu'; then echo 'FAIL: back did not close the Vault menu'; fail=1; else echo 'PASS: the first back closed the Vault menu and kept the app open'; fi
+            shot 6-menu-closed
+            if vis 'Set PIN|Total Secured Items|All Records'; then echo 'PASS: the Vault is still on screen after that back'; else echo 'WARN: the Vault screen text was not found after the first back'; fi
+            back
+            if ! in_app; then echo 'FAIL: the app closed on the second back inside the Vault'; fail=1; fi
+            if wait_vis 'Alerts|Switch theme' 10; then echo 'PASS: the second back left the Vault for the OS'; else echo 'FAIL: the second back did not leave the Vault'; fail=1; fi
+            shot 7-vault-to-os
+          else
+            echo 'FAIL: the Vault menu did not open, so the popup step could not be checked'; fail=1
+          fi
+
+          echo "=== what the screen shows at the end ==="
+          ui; python3 - <<'PY'
+          import xml.etree.ElementTree as E
+          texts=[n.get('text','') for n in E.parse('/tmp/ui.xml').iter('node')]
+          print(' | '.join(t for t in texts if t.strip())[:600])
+          PY
+          echo "result: $fail (0 means every required check passed)"
+          ls -l out
+          exit "$fail"
+          EOS
+          bash -n "$GITHUB_WORKSPACE/checks.sh"
+          wc -l "$GITHUB_WORKSPACE/checks.sh"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the popup-first check on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash "$GITHUB_WORKSPACE/checks.sh"
+      - name: Publish the evidence
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out 2>/dev/null || exit 0
+          gh release view verify-vault-popup3-1.4.1 >/dev/null 2>&1 || gh release create verify-vault-popup3-1.4.1 --title "Vault popup-first back step: 1.4.1" --notes "Screenshots and the check log." --prerelease
+          for f in *; do gh release upload verify-vault-popup3-1.4.1 "$f" --clobber; done
