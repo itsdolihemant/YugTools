@@ -362,9 +362,9 @@ const CAM={eye:[1.30,3.85,8.55], at:[0,2.42,0], fov:50*Math.PI/180};
 const PAL=[[0.00,0.95,0.92],[1.00,0.00,0.31],[1.00,0.82,0.40],[0.55,0.48,1.00],[0.18,0.90,0.66]];
 
 const G = {
-  level:1, score:0, best:+(localStorage.getItem("bb3d_best")||0), lives:3,
+  level:1, score:0, best:+(localStorage.getItem("bb3d_best")||0), lives:5,
   blocks:[], running:false, over:false, cleared:false,
-  ball:null, aim:{a:0,e:1.02}, aiming:false, dragStart:null,
+  ball:null, aim:{a:0,e:1.02}, aiming:false, dragStart:null, broken:0,
   shake:0, time:0, flash:0
 };
 let SOUND = localStorage.getItem("bb3d_sound")==="1";
@@ -374,7 +374,7 @@ function rng(seed){ let s=seed>>>0; return ()=>{ s=(s*1664525+1013904223)>>>0; r
 function genLevel(n){
   const R=rng(n*7919+13), blocks=[];
   const cols=Math.min(3+Math.floor(n/3),5);
-  const rows=Math.min(5+Math.floor(n/2),8);
+  const rows=Math.min(3+Math.floor(n/2),7);
   const layers = n<3?2:3;
   const hp = n<=3?1 : (n<=7?2:3);
   const pat = (n-1)%5;                       // wall, pyramid, towers, checker, diamond
@@ -490,7 +490,7 @@ function beep(freq, dur, type, vol){
 }
 
 /* ---------- ball physics ---------- */
-const SPEED=15.2, RAD=0.17;
+const SPEED=9.6, RAD=0.19;
 function fire(){
   if(G.running || G.over || G.cleared) return;
   const a=G.aim.a, e=G.aim.e;
@@ -524,7 +524,8 @@ function hitBlock(b, k){
 function damage(k){
   k.hp--; G.shake=Math.min(1, G.shake+0.35);
   if(k.hp>0){ G.score+=5; beep(430,0.05,"square",0.04); buildStatic(); return; }
-  k.alive=false; G.score+=25; beep(700,0.10,"square",0.06); buildStatic();
+  k.alive=false; G.score+=25; G.broken++; beep(700,0.10,"square",0.06); buildStatic();
+  if(G.broken%5===0 && G.lives<9){ G.lives++; paintHud(); beep(900,0.14,"triangle",0.06); }
   if(!G.blocks.some(x=>x.alive)) levelCleared();
 }
 
@@ -578,11 +579,14 @@ function paintHud(){
   $("hudLevel").textContent=G.level;
   $("hudScore").textContent=G.score;
   const box=$("hudLives"); box.innerHTML="";
-  for(let i=0;i<3;i++){
+  const shown=Math.min(G.lives,5);
+  for(let i=0;i<Math.max(shown,1);i++){
     const d=document.createElement("div");
-    d.className="life"+(i<G.lives?"":" gone");
+    d.className="life";
     box.appendChild(d);
   }
+  if(G.lives>5){ const sp=document.createElement("span"); sp.textContent="+"+(G.lives-5);
+    sp.style.fontSize="11px"; sp.style.fontWeight="800"; sp.style.color="#ff7aa2"; box.appendChild(sp); }
 }
 
 function showScreen(id){
@@ -598,12 +602,13 @@ function frameCamera(){
   const cy=(top+bot)/2, h=top-bot+BH;
   const tan=Math.tan(CAM.fov/2), asp=Math.max(0.4,(canvas.clientWidth||360)/(canvas.clientHeight||640));
   const d=Math.max((half*2+0.75)/(2*tan*asp), (h+2.2)/(2*tan), 5.0);
+  BOUND.yTop=top+BH*0.5+1.20;
   CAM.at=[0,cy+0.30,0]; CAM.eye=[d*0.20, cy+1.15, d];
 }
 
 function startLevel(n, keepScore){
   G.level=n; if(!keepScore) G.score=0;
-  G.lives=3; G.over=false; G.cleared=false; G.running=false; G.ball=null;
+  G.lives=5; G.broken=0; G.over=false; G.cleared=false; G.running=false; G.ball=null;
   G.blocks=genLevel(n); frameCamera(); buildStatic(); paintHud(); showScreen(null);
   G.aim={a:0,e:1.02};
   $("hint").textContent=t("aim")+" · "+t("lift");
