@@ -1,0 +1,352 @@
+name: Smoke test and backup round trip for 1.5.1
+
+# Installs 1.4.1, then 1.5.0, then 1.5.1 over it, then checks the app as a user
+# would touch it (dashboard, ad stack, reminder, note, Vault) and the backup path:
+# the file must land in the phone's public Downloads where a file manager sees it,
+# an old private backup must be moved there, and restore must still work.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the three builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl --proto '=https' -fsSL -o /tmp/old.apk "https://github.com/itsdolihemant/YugTools/releases/download/yuglifeos-v1.4.1/1-yuglifeos-1.4.1.apk"
+          curl --proto '=https' -fsSL -o /tmp/1-yuglifeos-1.5.0.apk "https://github.com/itsdolihemant/YugTools/releases/download/yuglifeos-v1.5.0/1-yuglifeos-1.5.0.apk"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[] | select(.draft) | .assets[] | select(.name | endswith("-1.5.1.apk")) | .id' | head -1)
+          if ! [[ "$id" =~ ^[0-9]+$ ]]; then echo "no draft asset for 1.5.1"; exit 1; fi
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > /tmp/1-yuglifeos-1.5.1.apk
+          echo "9538f367f7abfae5fdefd656f0cd703b  /tmp/1-yuglifeos-1.5.1.apk" | md5sum -c -
+          ls -l /tmp/old.apk /tmp/1-yuglifeos-1.5.0.apk /tmp/1-yuglifeos-1.5.1.apk
+      - name: Write the check script
+        run: |
+          cat > "$GITHUB_WORKSPACE/checks.sh" <<'EOS'
+          #!/usr/bin/env bash
+          set -uo pipefail
+          PKG=in.yugtools.yuglifeos
+          ADACT=com.google.android.gms.ads.AdActivity
+          PASS='testpass12345'
+          mkdir -p out
+          exec > >(tee out/summary.txt) 2>&1
+          fail=0
+          shot(){ adb exec-out screencap -p > "out/$1.png"; }
+          focus(){ adb shell dumpsys window | grep -m1 mCurrentFocus || true; }
+          adup(){ focus | grep -q "$ADACT"; }
+          ui(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; }
+          vis(){ ui; python3 - "$1" <<'PY'
+          import xml.etree.ElementTree as E, sys, re
+          pat=re.compile(sys.argv[1], re.I)
+          try:
+              root=E.parse('/tmp/ui.xml')
+          except Exception:
+              sys.exit(1)
+          for n in root.iter('node'):
+              b=list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+              if len(b)!=4: continue
+              if b[2]<=b[0] or b[3]<=b[1]: continue
+              if b[0]>=360 or b[1]>=760 or b[2]<=0 or b[3]<=0: continue
+              if any(pat.search(n.get(k,'')) for k in ('text','content-desc')):
+                  sys.exit(0)
+          sys.exit(1)
+          PY
+          }
+          wait_vis(){ local i; for i in $(seq 1 "${2:-20}"); do if vis "$1"; then return 0; fi; sleep 1; done; return 1; }
+          tap_node(){ ui; local xy; xy=$(python3 - "$1" <<'PY'
+          import xml.etree.ElementTree as E, sys, re
+          pat=re.compile(sys.argv[1], re.I)
+          for n in E.parse('/tmp/ui.xml').iter('node'):
+              b=list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+              if len(b)!=4: continue
+              if b[2]<=b[0] or b[3]<=b[1]: continue
+              if b[0]>=360 or b[1]>=760 or b[2]<=0 or b[3]<=0: continue
+              if any(pat.search(n.get(k,'')) for k in ('text','content-desc')):
+                  print((b[0]+b[2])//2,(b[1]+b[3])//2); break
+          PY
+          ); if [[ -z "$xy" ]]; then return 1; fi; echo "tap $1 at $xy"; read -r x y <<<"$xy"; adb shell input tap "$x" "$y"; sleep 2; return 0; }
+          tap_wait(){ local i; for i in $(seq 1 "${2:-10}"); do if tap_node "$1"; then return 0; fi; sleep 2; done; echo "GAVE UP TAPPING: $1"; return 1; }
+          tap_edit(){ ui; local xy; xy=$(python3 - "$1" <<'PY'
+          import xml.etree.ElementTree as E, sys, re
+          idx=int(sys.argv[1]); hits=[]
+          for n in E.parse('/tmp/ui.xml').iter('node'):
+              b=list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+              if len(b)!=4: continue
+              if b[2]<=b[0] or b[3]<=b[1]: continue
+              if b[0]>=360 or b[1]>=760 or b[2]<=0 or b[3]<=0: continue
+              if 'edittext' in n.get('class','').lower(): hits.append(((b[0]+b[2])//2,(b[1]+b[3])//2))
+          if len(hits)<=idx: sys.exit(1)
+          print(*hits[idx])
+          PY
+          ); if [[ -z "$xy" ]]; then return 1; fi; read -r x y <<<"$xy"; adb shell input tap "$x" "$y"; sleep 1; return 0; }
+          edit_wait(){ local i; for i in $(seq 1 "${2:-8}"); do if tap_edit "$1"; then return 0; fi; sleep 2; done; echo "GAVE UP ON FIELD: $1"; return 1; }
+          dismiss_ad(){ local n=0; while adup && [ $n -lt 6 ]; do n=$((n+1)); shot "ad-$n"; if tap_node 'Close|✕|✖|Dismiss|Skip'; then sleep 2; else adb shell input keyevent KEYCODE_BACK; sleep 2; fi; done; }
+          on_dash(){ ui; grep -q 'All Applications' /tmp/ui.xml; }
+          launch(){ adb shell am force-stop "$PKG"; sleep 2; adb shell am start -W -n "$PKG/.SplashActivity" >/dev/null 2>&1; sleep 10; dismiss_ad; local i; for i in 1 2 3 4 5 6; do if on_dash; then return 0; fi; sleep 4; done; echo 'WARN: dashboard slow'; return 1; }
+          menu(){ adb shell input tap 22 60; sleep 3; }
+          back(){ adb shell input keyevent KEYCODE_BACK; sleep 2; }
+          open_menu_item(){ menu; tap_wait "$1" 8 || return 1; sleep 3; return 0; }
+          to_dashboard(){ local i; for i in 1 2 3 4; do if on_dash; then return 0; fi; adb shell input keyevent KEYCODE_BACK; sleep 3; done; launch; on_dash; }
+          tap_field(){ local idx=${1:-0}; ui; local xy; xy=$(python3 - "$idx" <<'PY'
+          import xml.etree.ElementTree as E, sys, re
+          idx=int(sys.argv[1]); cands=[]
+          try: root=E.parse('/tmp/ui.xml')
+          except Exception: raise SystemExit
+          for n in root.iter('node'):
+              if n.get('class','')!='android.widget.EditText': continue
+              b=list(map(int,re.findall(r'\d+',n.get('bounds',''))))
+              if len(b)!=4 or b[2]<=b[0] or b[3]<=b[1]: continue
+              cy=(b[1]+b[3])//2
+              if cy<180 or cy>640: continue
+              cands.append(((b[0]+b[2])//2, cy))
+          cands.sort(key=lambda p:p[1])
+          if idx < len(cands): print(cands[idx][0], cands[idx][1])
+          PY
+          ); if [[ -z "$xy" ]]; then echo "NO FIELD $idx"; return 1; fi; echo "tap field $idx at $xy"; read -r x y <<<"$xy"; adb shell input tap "$x" "$y"; sleep 1; return 0; }
+          dump_texts(){ ui; python3 - <<'PY'
+          import xml.etree.ElementTree as E
+          try: root=E.parse('/tmp/ui.xml')
+          except Exception: print('TEXTS: no ui dump'); raise SystemExit
+          print('TEXTS: ' + ' | '.join((n.get('text','') or n.get('content-desc','')) for n in root.iter('node') if (n.get('text') or n.get('content-desc')))[:600])
+          PY
+          }
+
+          echo "=== install 1.4.1, then 1.5.0, then 1.5.1 on top of it ==="
+          adb install -t /tmp/old.apk >/dev/null
+          echo "1.4.1: $(adb shell dumpsys package "$PKG" | sed -n '/versionCode=/{p;q;}')"
+          adb install -r -t /tmp/1-yuglifeos-1.5.0.apk >/dev/null
+          echo "1.5.0: $(adb shell dumpsys package "$PKG" | sed -n '/versionCode=/{p;q;}')"
+          adb shell dumpsys package "$PKG" | grep -q 'versionCode=20 ' || { echo 'FAIL: 1.5.0 did not install'; fail=1; }
+          adb install -r -t /tmp/1-yuglifeos-1.5.1.apk >/dev/null
+          echo "1.5.1: $(adb shell dumpsys package "$PKG" | sed -n '/versionCode=/{p;q;}')"
+          adb shell dumpsys package "$PKG" | grep -q 'versionCode=21 ' || { echo 'FAIL: 1.5.1 did not install over 1.5.0'; fail=1; }
+          if adb shell dumpsys package "$PKG" | grep -q 'versionName=1.5.1'; then echo 'PASS: the phone reports versionName 1.5.1'; else echo 'FAIL: versionName is not 1.5.1'; fail=1; fi
+          adb shell wm size 360x760; adb shell wm density 160; sleep 3
+          adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard
+          adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+          adb shell ime list -s 2>/dev/null | tr -d '\r' > /tmp/imes.txt || true
+          while read -r im; do [ -n "$im" ] && adb shell ime disable "$im" >/dev/null 2>&1; done < /tmp/imes.txt
+          echo "keyboards disabled: $(cat /tmp/imes.txt | tr '\n' ' ')"; sleep 1
+
+          echo "=== the rest of the app still works: dashboard, ad stack, reminder ==="
+          launch
+          if vis 'All Applications'; then echo 'PASS: the dashboard rendered on 1.5.1'; else echo 'FAIL: the dashboard did not render'; fail=1; fi
+          shot 0-dashboard-151
+          if adb shell dumpsys package "$PKG" | grep -q 'com.google.android.gms.ads.AdActivity'; then echo 'PASS: the ad activity is still declared in the app'; else echo 'FAIL: the ad activity is gone from the manifest'; fail=1; fi
+          if adb shell pm path "$PKG" >/dev/null 2>&1 && adb shell dumpsys package "$PKG" | grep -qi 'com.google.android.gms.ads'; then echo 'PASS: the ads SDK is still in the app'; else echo 'FAIL: the ads SDK is missing'; fail=1; fi
+          adb shell am force-stop "$PKG"; sleep 2
+          adb shell am start -W -n "$PKG/.SplashActivity" >/dev/null 2>&1; sleep 9
+          if adup; then echo 'PASS: an ad rendered on launch'; shot 0-ad-on-launch; dismiss_ad; else echo 'WARN: no ad filled on this launch, the ad activity and SDK are still there'; fi
+
+          echo "=== a reminder still fires ==="
+          adb shell am force-stop "$PKG"; sleep 2
+          adb shell am start -n "$PKG/.MainActivity" --ei yugtest_seconds 10 >/dev/null 2>&1; sleep 45
+          if adb shell dumpsys notification --noredact 2>/dev/null | grep -qi 'yuglife_reminders'; then echo 'PASS: the reminder notification was posted'; else echo 'FAIL: no reminder notification appeared'; fail=1; fi
+          adb shell am force-stop "$PKG"; sleep 2
+
+          echo "=== seed a note ==="'
+          launch
+          open_menu_item '📝 Notes' || { echo 'FAIL: could not open Notes'; fail=1; }
+          wait_vis 'YugNotes' 10 || echo 'WARN: notes title slow'
+          edit_wait 0 && adb shell input text 'NoteFromBackupTest'
+          sleep 2; shot 1-note-typed
+          if vis 'NoteFromBackupTest'; then echo 'PASS: the note is on screen'; else echo 'FAIL: the note text did not go in'; fail=1; fi
+
+          echo "=== seed a task ==="
+          open_menu_item '✅ Tasks' || { echo 'FAIL: could not open Tasks'; fail=1; }
+          wait_vis 'YugTasks' 10 || echo 'WARN: tasks title slow'
+          edit_wait 0 && adb shell input text 'TaskFromBackupTest'
+          sleep 1; tap_wait 'Add Task' 6 || { echo 'FAIL: Add Task not found'; fail=1; }
+          sleep 2; shot 2-task-added
+          if vis 'TaskFromBackupTest'; then echo 'PASS: the task is in the list'; else echo 'FAIL: the task was not added'; fail=1; fi
+
+          echo "=== seed a contact ==="
+          open_menu_item '👥 Contacts' || { echo 'FAIL: could not open Contacts'; fail=1; }
+          wait_vis 'YugContacts' 10 || echo 'WARN: contacts title slow'
+          edit_wait 0 && adb shell input text 'ContactFromBackupTest'
+          edit_wait 1 && adb shell input text '9999999999'
+          sleep 1; tap_wait 'Add Contact' 6 || { echo 'FAIL: Add Contact not found'; fail=1; }
+          sleep 2; shot 3-contact-added
+          if vis 'ContactFromBackupTest'; then echo 'PASS: the contact is in the list'; else echo 'FAIL: the contact was not added'; fail=1; fi
+
+          echo "=== seed a Vault PIN (so the backup has a vault payload to carry) ==="
+          open_menu_item '🔒 Vault' || { echo 'FAIL: could not open the Vault'; fail=1; }
+          sleep 4; dismiss_ad
+          if wait_vis 'Set PIN' 15; then
+            edit_wait 0 && adb shell input text '123456'
+            edit_wait 1 && adb shell input text '123456'
+            sleep 1; tap_wait 'Set PIN' 6 || echo 'FAIL: Set PIN button not found'
+            sleep 6; dismiss_ad
+            if vis 'Set PIN'; then echo 'FAIL: the Vault PIN was not set'; fail=1; else echo 'PASS: the Vault is unlocked with a PIN'; fi
+          else
+            echo 'FAIL: the Vault did not offer PIN setup'; fail=1
+          fi
+          shot 4-vault-unlocked
+
+          echo "=== a backup left in the old hidden folder is moved into Downloads ==="
+          adb shell mkdir -p /sdcard/Android/data/$PKG/files/Download 2>/dev/null || true
+          printf '%s' '{"format":"yuglife-os-backup","version":3,"encrypted":true,"migrationtest":1}' > /tmp/oldbackup.json
+          if adb push /tmp/oldbackup.json /sdcard/Android/data/$PKG/files/Download/yuglife-os-backup-old-migrate-test.json >/dev/null 2>&1; then
+            echo 'planted an old-style private backup'
+            adb shell am force-stop "$PKG"; sleep 2
+            launch
+            sleep 10
+            if adb shell ls /sdcard/Download 2>/dev/null | tr -d '\r' | grep -q 'yuglife-os-backup-old-migrate-test'; then echo 'PASS: the old private backup was moved into public Downloads'; else echo 'FAIL: the old private backup was not moved into Downloads'; fail=1; fi
+            adb shell rm -f /sdcard/Download/yuglife-os-backup-old-migrate-test.json 2>/dev/null || true
+            adb shell content delete --uri content://media/external/downloads --where "_display_name='yuglife-os-backup-old-migrate-test.json'" 2>/dev/null || true
+          else
+            echo 'WARN: could not plant the old-style backup, migration not checked'
+          fi
+
+          echo "=== back up with a passphrase ==="'
+          to_dashboard || { echo 'FAIL: could not get back to the dashboard from the Vault'; dump_texts; fail=1; }
+          open_menu_item '⚙️ Settings' || { echo 'FAIL: could not open Settings'; fail=1; }
+          wait_vis 'Backup' 10 || { echo 'FAIL: the app Settings page did not open'; dump_texts; fail=1; }
+          tap_wait 'Backup' 8 || { echo 'FAIL: the Backup card was not found'; fail=1; }
+          sleep 2
+          if ! wait_vis 'Backup now' 10; then echo 'FAIL: the Backup card did not open'; dump_texts; fail=1; fi
+          shot 5-backup-card
+          tap_wait 'Backup now' 6 || { echo 'FAIL: Backup now not found'; fail=1; }
+          sleep 3; shot 6-passphrase-dialog
+          if wait_vis 'Set a passphrase|passphrase' 10; then echo 'PASS: the passphrase dialog opened'; else echo 'FAIL: no passphrase dialog'; fail=1; fi
+          tap_field 0 || echo 'WARN: could not tap the first passphrase box'
+          adb shell input text "$PASS"; sleep 1
+          tap_field 1 || echo 'WARN: could not tap the second passphrase box'
+          adb shell input text "$PASS"; sleep 1
+          sleep 1; shot 7-passphrase-typed
+          tap_wait 'Create the encrypted backup' 6 || { echo 'FAIL: the create button was not found'; fail=1; }
+          sleep 8; shot 8-backup-done
+          echo "--- where the file actually went:"
+          echo "public Downloads as a file manager lists it:"
+          adb shell ls -l /sdcard/Download 2>/dev/null | tr -d '\r'
+          echo "MediaStore view of the Downloads collection:"
+          adb shell content query --uri content://media/external/downloads --projection _display_name:relative_path:_size 2>/dev/null | tr -d '\r' | tail -6
+          PUBLIC=$(adb shell content query --uri content://media/external/downloads --projection _display_name 2>/dev/null | tr -d '\r' | grep -c 'yuglife-os-backup')
+          if [ "${PUBLIC:-0}" -ge 1 ]; then echo 'PASS: the backup is listed in the public Downloads collection'; else echo 'FAIL: the backup is not in public Downloads, a file manager would not show it'; fail=1; fi
+          if adb shell ls /sdcard/Download 2>/dev/null | tr -d '\r' | grep -q '^yuglife-os-backup'; then echo 'PASS: the file is visible at /sdcard/Download'; else echo 'FAIL: no backup file at /sdcard/Download'; fail=1; fi
+          if adb shell ls /sdcard/Android/data/$PKG/files/Download 2>/dev/null | tr -d '\r' | grep -q '^yuglife-os-backup'; then echo 'WARN: a copy is still in the hidden private folder'; else echo 'PASS: the hidden private folder holds no copy'; fi
+          DIR=/sdcard/Android/data/$PKG/files/Download
+          FILE=$(adb shell ls "$DIR" 2>/dev/null | tr -d '\r' | grep '^yuglife-os-backup' | head -1)
+          echo "backup file: ${FILE:-none}"
+          if [ -z "$FILE" ]; then echo 'FAIL: no encrypted backup file was written'; fail=1; else
+            adb shell cp "$DIR/$FILE" /sdcard/Download/backup150.json
+            adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/backup150.json >/dev/null 2>&1
+            echo "--- first 200 bytes of the file (must show a header with no data in it):"
+            adb shell head -c 200 /sdcard/Download/backup150.json; echo
+            echo 'PASS: the encrypted backup file exists'
+          fi
+
+          echo "=== wipe the app completely, like a new phone ==="
+          adb shell pm clear "$PKG"
+          launch
+          open_menu_item '📝 Notes' || echo 'WARN: notes did not open after the wipe'
+          wait_vis 'YugNotes' 10 || true
+          if vis 'NoteFromBackupTest'; then echo 'FAIL: the note survived the wipe'; fail=1; else echo 'PASS: the note is gone after the wipe'; fi
+          shot 9-after-wipe
+
+          echo "=== restore with the passphrase ==="
+          to_dashboard || echo 'WARN: dashboard not confirmed before the restore'
+          open_menu_item '⚙️ Settings' || { echo 'FAIL: settings did not open for the restore'; fail=1; }
+          tap_wait 'Backup' 8 || echo 'FAIL: backup card not found for the restore'
+          sleep 2; wait_vis 'Restore from a file' 10 || echo 'FAIL: the restore button did not appear'
+          tap_wait 'Restore from a file' 6 || echo 'FAIL: Restore from a file not found'
+          sleep 6; shot 10-picker
+          if tap_wait 'backup150.json' 8; then sleep 3; else echo 'FAIL: the backup file was not visible in the picker'; fail=1; fi
+          if vis 'Open'; then tap_node 'Open' || true; sleep 3; fi
+          sleep 3; shot 11-passphrase-ask
+          if wait_vis 'Passphrase' 10; then echo 'PASS: the restore asked for the passphrase'; else echo 'FAIL: no passphrase prompt on restore'; fail=1; fi
+          tap_field 0 || echo 'WARN: could not tap the restore passphrase box'
+          adb shell input text "$PASS"; sleep 1
+          tap_wait 'Open the backup' 6 || { echo 'FAIL: the open button was not found'; dump_texts; }
+          sleep 4; shot 12-restore-confirm
+          if wait_vis 'Restore this backup' 10; then echo 'PASS: the restore confirmation listed the stores'; else echo 'FAIL: no restore confirmation'; fail=1; fi
+          tap_wait 'Restore now' 6 || echo 'FAIL: Restore now not found'
+          sleep 10; shot 13-restored
+          launch
+
+          echo "=== check every seeded store came back ==="
+          open_menu_item '📝 Notes' || echo 'FAIL: notes did not open after the restore'
+          wait_vis 'YugNotes' 10 || true
+          if vis 'NoteFromBackupTest'; then echo 'PASS: the note is back'; else echo 'FAIL: the note did not come back'; fail=1; fi
+          shot 14-note-back
+          open_menu_item '✅ Tasks' || echo 'FAIL: tasks did not open'
+          wait_vis 'YugTasks' 10 || true
+          if vis 'TaskFromBackupTest'; then echo 'PASS: the task is back'; else echo 'FAIL: the task did not come back'; fail=1; fi
+          shot 15-task-back
+          open_menu_item '👥 Contacts' || echo 'FAIL: contacts did not open'
+          wait_vis 'YugContacts' 10 || true
+          if vis 'ContactFromBackupTest'; then echo 'PASS: the contact is back'; else echo 'FAIL: the contact did not come back'; fail=1; fi
+          shot 16-contact-back
+          open_menu_item '🔒 Vault' || echo 'FAIL: the Vault did not open'
+          sleep 4; dismiss_ad
+          shot 17-vault-asks-pin
+          if wait_vis 'Unlock' 15; then
+            echo 'PASS: the Vault payload came back and it asks for the PIN'
+            edit_wait 0 && adb shell input text '123456'
+            sleep 1; tap_wait 'Unlock' 6 || true
+            sleep 5
+            if vis 'Set PIN'; then echo 'FAIL: the restored Vault would not open with its PIN'; fail=1; else echo 'PASS: the restored Vault opened with its PIN'; fi
+          else
+            echo 'FAIL: the Vault did not come back (no unlock screen)'; fail=1
+          fi
+          shot 18-vault-open
+
+          echo "=== a wrong passphrase must be refused and change nothing ==="
+          adb shell pm clear "$PKG"
+          launch
+          to_dashboard || echo 'WARN: dashboard not confirmed before the wrong-passphrase test'
+          open_menu_item '⚙️ Settings' || echo 'FAIL: settings did not open for the wrong-passphrase test'
+          tap_wait 'Backup' 8 || true
+          sleep 2; tap_wait 'Restore from a file' 6 || true
+          sleep 6
+          tap_wait 'backup150.json' 8 || echo 'FAIL: file not visible in the picker'
+          sleep 3
+          if vis 'Open'; then tap_node 'Open' || true; sleep 3; fi
+          sleep 3
+          tap_field 0 || echo 'WARN: could not tap the wrong-passphrase box'
+          adb shell input text 'wrong-passphrase-999'; sleep 1
+          tap_wait 'Open the backup' 6 || true
+          sleep 5; shot 19-wrong-passphrase
+          if vis 'does not open this file'; then echo 'PASS: the wrong passphrase was refused with a clear message'; else echo 'FAIL: no clear wrong-passphrase message'; fail=1; fi
+          if vis 'Restore now'; then echo 'FAIL: the restore went ahead with a wrong passphrase'; fail=1; else echo 'PASS: no restore happened after the wrong passphrase'; fi
+          back; sleep 1
+          open_menu_item '📝 Notes' || echo 'WARN: notes did not open at the end'
+          wait_vis 'YugNotes' 10 || true
+          if vis 'NoteFromBackupTest'; then echo 'FAIL: data changed after a wrong passphrase'; fail=1; else echo 'PASS: nothing was changed after the wrong passphrase'; fi
+          shot 20-still-empty
+
+          echo "result: $fail (0 means every required check passed)"
+          ls -l out
+          exit "$fail"
+          EOS
+          bash -n "$GITHUB_WORKSPACE/checks.sh"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the checks on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash "$GITHUB_WORKSPACE/checks.sh"
+      - name: Publish the evidence
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out 2>/dev/null || exit 0
+          gh release view verify-1501 >/dev/null 2>&1 || gh release create verify-1501 --title "Smoke test and backup round trip: 1.5.1" --notes "Screenshots and the check log." --prerelease
+          for f in *; do gh release upload verify-1501 "$f" --clobber; done
