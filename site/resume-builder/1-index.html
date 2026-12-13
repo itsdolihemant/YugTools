@@ -1,1045 +1,1993 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pro Interactive Resume Builder</title>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Resume Builder - 20 Free A4 Resume Templates | YugTools</title>
+<meta name="description" content="Free resume builder with 20 different A4 templates: ATS simple, sidebar, timeline, executive, creative, developer, biodata and futuristic. Fill the form, pick a template, print or save as PDF. Works offline in your browser.">
+<meta name="keywords" content="resume builder, free resume maker, cv maker india, biodata format, ats resume, resume template pdf, one page resume">
+<link rel="canonical" href="https://itsdolihemant.github.io/YugTools/resume-builder/">
+<meta property="og:title" content="Resume Builder - 20 Free A4 Resume Templates | YugTools">
+<meta property="og:description" content="20 different resume templates, live preview and clean A4 PDF export. Nothing leaves your phone.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0a0d14">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"YugTools Resume Builder","url":"https://itsdolihemant.github.io/YugTools/resume-builder/","applicationCategory":"BusinessApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"featureList":"20 resume templates, live A4 preview, print to PDF, offline draft saving"}
+</script>
+<style>
+:root{
+  --ink:#080b11; --ink2:#0d121c; --panel:#111826; --panel2:#161f2e; --line:#22304a;
+  --txt:#e8eefb; --mut:#8ea1bd; --acc:#22d3ee; --acc2:#a855f7; --ok:#34d399; --warn:#fbbf24;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--ink);color:var(--txt);font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--acc)}
 
-        body {
-            background-color: #0f172a;
-            color: #334155;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-        }
+/* ---------- top bar ---------- */
+.appbar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:10px;padding:9px 12px;
+  background:rgba(8,11,17,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;min-width:0}
+.brand .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));
+  display:grid;place-items:center;color:#05121a;font-weight:900;font-size:15px;flex:0 0 auto}
+.brand b{font-size:14.5px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand span{display:block;font-size:10.5px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--txt);padding:8px 11px;border-radius:10px;font-size:13px;font-weight:600;line-height:1;transition:.15s}
+.btn:hover{border-color:#35507a;background:#1b2536}
+.btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#04121a;border:0;font-weight:800}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 9px;font-size:12px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.iconbtn{width:34px;height:34px;padding:0;justify-content:center;border-radius:9px}
 
-        .app-header {
-            color: #ffffff;
-            text-align: center;
-            margin-bottom: 25px;
-        }
+/* ---------- template rail ---------- */
+.railwrap{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#0b1018,#080b11)}
+.railhead{display:flex;align-items:center;gap:8px;padding:8px 12px 0}
+.railhead .t{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.railhead .n{font-size:11px;color:#5c6f8c}
+.tplrail{display:flex;gap:8px;overflow-x:auto;padding:8px 12px 10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.rail::-webkit-scrollbar{height:6px}
+.rail::-webkit-scrollbar-thumb{background:#22304a;border-radius:9px}
+.chip{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:5px;width:66px;padding:6px 4px 5px;
+  background:transparent;border:1px solid transparent;border-radius:11px;transition:.15s}
+.chip:hover{background:#131b28;border-color:#22304a}
+.chip.on{background:#152033;border-color:var(--acc);box-shadow:0 0 0 1px rgba(34,211,238,.35) inset}
+.chip .wfr{width:52px;height:38px;border-radius:4px;background:#fff;overflow:hidden;display:block;border:1px solid #2b3a54}
+.chip .wfr svg{display:block;width:100%;height:100%}
+.chip .cn{font-size:9.5px;color:var(--mut);font-weight:600;max-width:62px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.on .cn{color:var(--txt)}
 
-        .app-header h1 {
-            font-size: 28px;
-            color: #eab308;
-            margin-bottom: 5px;
-        }
+/* ---------- shell ---------- */
+.shell{display:grid;grid-template-columns:minmax(330px,400px) 1fr;align-items:start}
+.panel{border-right:1px solid var(--line);background:var(--ink2);height:calc(100dvh - 118px);overflow-y:auto;padding:12px 12px 90px}
+.panel::-webkit-scrollbar{width:8px}
+.panel::-webkit-scrollbar-thumb{background:#22304a;border-radius:8px}
+.stagewrap{height:calc(100dvh - 118px);overflow:auto;padding:20px 16px 60px;display:flex;justify-content:center;
+  background:radial-gradient(900px 500px at 70% -10%,rgba(34,211,238,.10),transparent 60%),
+             radial-gradient(700px 500px at 10% 110%,rgba(168,85,247,.10),transparent 60%),#0a0e15}
+.stagewrap::-webkit-scrollbar{width:10px;height:10px}
+.stagewrap::-webkit-scrollbar-thumb{background:#22304a;border-radius:8px}
+.stageinner{width:793.7px;transform-origin:top left;flex:0 0 auto}
+.page{width:210mm;min-height:297mm;background:#fff;color:#101418;position:relative;
+  box-shadow:0 26px 70px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);transform-origin:top left}
+.page,.page *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
-        .app-header p {
-            color: #94a3b8;
-            font-size: 14px;
-        }
+/* ---------- form ---------- */
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+details.sec{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:9px;overflow:hidden}
+details.sec>summary{list-style:none;display:flex;align-items:center;gap:9px;padding:12px 13px;font-weight:700;font-size:13.5px;cursor:pointer}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .dot{width:7px;height:7px;border-radius:50%;background:var(--acc);flex:0 0 auto}
+details.sec>summary .chev{margin-left:auto;color:var(--mut);transition:.2s;font-size:11px}
+details.sec[open]>summary .chev{transform:rotate(180deg)}
+details.sec>summary .cnt{font-size:10.5px;color:var(--mut);font-weight:600}
+.secbody{padding:2px 13px 14px}
+.f{margin-bottom:10px}
+.f label{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin-bottom:4px;letter-spacing:.01em}
+.f input,.f textarea,.f select{width:100%;background:#0b1220;border:1px solid #24314a;border-radius:9px;padding:9px 10px;
+  font-size:13.5px;color:var(--txt);outline:none;transition:.15s}
+.f textarea{min-height:64px;resize:vertical;line-height:1.45}
+.f input:focus,.f textarea:focus,.f select:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+.f .hint{font-size:10.5px;color:#61738f;margin-top:4px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{border:1px solid #24314a;background:#0c1320;border-radius:11px;padding:10px;margin-bottom:8px}
+.card .chead{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.card .chead b{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.card .chead .sp{flex:1}
+.mini{border:0;background:#1a2436;color:#9fb3cd;border-radius:7px;width:24px;height:24px;display:grid;place-items:center;font-size:12px;line-height:1;padding:0}
+.mini:hover{background:#24344c;color:#fff}
+.mini.del:hover{background:#7f1d1d;color:#fff}
+.addbtn{width:100%;border:1px dashed #2c3d5a;background:transparent;color:var(--acc);border-radius:9px;padding:9px;font-size:12.5px;font-weight:700}
+.addbtn:hover{background:rgba(34,211,238,.07);border-color:var(--acc)}
+.photo{display:flex;gap:10px;align-items:center}
+.photo .pv{width:52px;height:52px;border-radius:50%;background:#0b1220;border:1px solid #24314a;overflow:hidden;display:grid;place-items:center;color:#3b4d68;font-size:10px;flex:0 0 auto}
+.photo .pv img{width:100%;height:100%;object-fit:cover}
+.swatches{display:flex;gap:7px;flex-wrap:wrap}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid transparent;padding:0}
+.sw.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+.tip{font-size:11px;color:var(--mut);line-height:1.45;background:#0c1320;border:1px solid #24314a;border-radius:10px;padding:9px 10px;margin-bottom:10px}
 
-        /* Form Container */
-        .builder-container {
-            width: 100%;
-            max-width: 950px;
-            background: #ffffff;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
-            margin-bottom: 30px;
-        }
+/* ---------- bottom bar (mobile) ---------- */
+.bottombar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(10,14,21,.96);
+  backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:7px 8px calc(7px + env(safe-area-inset-bottom));gap:6px}
+.bottombar .tab{flex:1;border:0;background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:5px 2px;border-radius:10px;font-size:10.5px;font-weight:700}
+.bottombar .tab.on{color:var(--txt);background:#16202f}
+.bottombar .tab svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7}
 
-        .form-section-title {
-            font-size: 17px;
-            color: #0d2040;
-            border-bottom: 2px solid #0d2040;
-            padding-bottom: 6px;
-            margin: 22px 0 15px 0;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:80px;transform:translate(-50%,20px);background:#0f1b2b;border:1px solid #2a3d5a;
+  color:#dbe7f7;padding:9px 14px;border-radius:10px;font-size:12.5px;opacity:0;pointer-events:none;transition:.25s;z-index:200;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 
-        .form-section-title span {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 700;
-        }
+@media (max-width:980px){
+  .shell{display:block}
+  .panel{display:none;height:auto;border-right:0;padding-bottom:96px}
+  body[data-view="edit"] .panel{display:block}
+  .stagewrap{display:none;height:auto;padding:12px 10px 90px}
+  body[data-view="preview"] .stagewrap{display:flex}
+  .bottombar{display:flex}
+  .brand span{display:none}
+  .appbar{padding:8px 10px}
+  .appbar .hide-sm{display:none}
+  .tplrail{padding:7px 10px 9px}
+  .chip{width:60px}
+  .chip .wfr{width:46px;height:34px}
+}
+@media (max-width:420px){
+  .brand b{font-size:13px}
+  .f2{grid-template-columns:1fr}
+}
 
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 15px;
-        }
-
-        .form-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .form-group.full-width {
-            grid-column: 1 / -1;
-        }
-
-        label {
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #475569;
-        }
-
-        input, textarea, select {
-            padding: 9px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 13px;
-            outline: none;
-            transition: 0.2s;
-        }
-
-        input:focus, textarea:focus, select:focus {
-            border-color: #0d2040;
-            box-shadow: 0 0 0 3px rgba(13, 32, 64, 0.1);
-        }
-
-        textarea {
-            resize: vertical;
-            min-height: 65px;
-        }
-
-        .dynamic-card {
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 12px;
-            position: relative;
-        }
-
-        .btn-add {
-            background-color: #16a34a;
-            color: #ffffff;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 600;
-            font-size: 12.5px;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            transition: 0.2s;
-        }
-
-        .btn-add:hover { background-color: #15803d; }
-
-        .btn-remove {
-            background-color: #ef4444;
-            color: white;
-            border: none;
-            padding: 4px 10px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 11.5px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .btn-remove:hover { background-color: #dc2626; }
-
-        /* Action & Backup Header */
-        .backup-bar {
-            background: #1e293b;
-            padding: 12px 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .backup-title {
-            color: #f8fafc;
-            font-size: 14px;
-            font-weight: 600;
-        }
-
-        .backup-buttons {
-            display: flex;
-            gap: 10px;
-        }
-
-        .btn-backup {
-            background: #334155;
-            color: #fff;
-            border: 1px solid #475569;
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 12.5px;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            transition: 0.2s;
-        }
-
-        .btn-backup:hover { background: #475569; }
-
-        .action-bar {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            justify-content: center;
-            margin-bottom: 25px;
-            width: 100%;
-            max-width: 210mm;
-        }
-
-        .btn-action {
-            padding: 12px 20px;
-            font-size: 14px;
-            font-weight: bold;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: #ffffff;
-            transition: 0.3s;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
-
-        .btn-pdf { background-color: #0d2040; }
-        .btn-word { background-color: #2563eb; }
-        .btn-whatsapp { background-color: #16a34a; }
-
-        .btn-action:hover { opacity: 0.9; transform: translateY(-2px); }
-
-        /* LIVE RESUME PREVIEW (A4 Exact Layout) */
-        .preview-title {
-            color: #ffffff;
-            margin-bottom: 15px;
-            font-size: 20px;
-            text-align: center;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        .resume-container {
-            width: 210mm;
-            min-height: 297mm;
-            background: #ffffff;
-            display: flex;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-            margin-bottom: 50px;
-        }
-
-        /* Left Sidebar Preview */
-        .sidebar {
-            width: 32%;
-            background-color: #0d2040;
-            color: #ffffff;
-            padding: 30px 20px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-        }
-
-        .profile-img {
-            width: 140px;
-            height: 140px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 4px solid #ffffff;
-            margin-bottom: 20px;
-            background: #1e293b;
-        }
-
-        .sidebar-section { width: 100%; margin-bottom: 18px; }
-
-        .sidebar-title {
-            color: #d4af37;
-            font-size: 13px;
-            font-weight: bold;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            border-bottom: 1.5px solid #d4af37;
-            padding-bottom: 4px;
-            margin-bottom: 10px;
-        }
-
-        .contact-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            font-size: 11.5px;
-            margin-bottom: 8px;
-            word-break: break-word;
-        }
-
-        .contact-item i { color: #ffffff; width: 14px; margin-top: 2px; }
-
-        .personal-details table { width: 100%; font-size: 11.5px; border-collapse: collapse; }
-        .personal-details td { padding: 3px 0; vertical-align: top; }
-        .personal-details td:first-child { width: 45%; color: #cbd5e1; }
-
-        .sidebar-list { padding-left: 15px; font-size: 11.5px; line-height: 1.5; }
-        .sidebar-list li { margin-bottom: 3px; }
-
-        .hobbies-grid {
-            display: flex;
-            justify-content: space-around;
-            text-align: center;
-            margin-top: 8px;
-            gap: 10px;
-        }
-
-        .hobby-box {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .hobby-box i {
-            font-size: 22px;
-            color: #ffffff;
-        }
-
-        .hobby-box span {
-            font-size: 10.5px;
-            color: #e2e8f0;
-        }
-
-        /* Right Content Area Preview */
-        .main-content { width: 68%; padding: 30px 25px; color: #333333; }
-
-        .header { text-align: center; margin-bottom: 18px; }
-        .header h1 { color: #0d2040; font-size: 26px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
-        .header-icon { color: #d4af37; font-size: 18px; margin: 3px 0; }
-        .header h2 { color: #0d2040; font-size: 14px; font-weight: 700; text-transform: uppercase; }
-        .header p { font-size: 11px; font-weight: 600; color: #475569; }
-
-        .summary { font-size: 11px; line-height: 1.5; text-align: justify; margin-bottom: 20px; color: #1e293b; }
-
-        .main-section { margin-bottom: 16px; }
-
-        .section-header {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            border-bottom: 2px solid #0d2040;
-            padding-bottom: 4px;
-            margin-bottom: 10px;
-        }
-
-        .section-header i { background-color: #0d2040; color: #ffffff; padding: 5px; border-radius: 50%; font-size: 11px; }
-        .section-header h3 { color: #0d2040; font-size: 13px; font-weight: 700; text-transform: uppercase; }
-
-        .timeline-item { display: flex; margin-bottom: 10px; }
-        .timeline-date { width: 28%; font-size: 11px; font-weight: 700; color: #0d2040; padding-right: 8px; }
-        .timeline-details { width: 72%; border-bottom: 1px dashed #cbd5e1; padding-bottom: 8px; }
-        .timeline-item:last-child .timeline-details { border-bottom: none; }
-
-        .job-title { font-size: 12px; font-weight: 700; color: #0d2040; }
-        .company-name { font-size: 11px; font-style: italic; font-weight: 600; color: #0d2040; margin-bottom: 3px; }
-        .details-list { padding-left: 15px; font-size: 10.5px; line-height: 1.4; color: #334155; }
-        .details-list li { margin-bottom: 2px; }
-
-        .declaration-footer { display: flex; justify-content: space-between; align-items: flex-end; font-size: 11px; margin-top: 15px; }
-        .signature-font { font-family: 'Brush Script MT', cursive, sans-serif; font-size: 22px; color: #0d2040; }
-
-        /* Print Optimization */
-        @media print {
-            body { background: #ffffff; padding: 0; }
-            .builder-container, .app-header, .action-bar, .preview-title, .backup-bar { display: none !important; }
-            .resume-container { box-shadow: none; width: 100%; height: 100%; margin: 0; }
-        }
-    </style>
+/* ---------- print ---------- */
+@page{size:A4;margin:0}
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  .appbar,.railwrap,.panel,.bottombar,.toast,.zoomctl,.sheet{display:none!important}
+  .shell{display:block!important;grid-template-columns:none!important}
+  .stagewrap{display:block!important;height:auto!important;padding:0!important;overflow:visible!important;background:#fff!important}
+  .stagebox{width:auto!important;height:auto!important}
+  .stageinner{width:210mm!important;transform:none!important;height:auto!important}
+  .page{box-shadow:none!important;margin:0!important;min-height:297mm}
+}
+</style>
 </head>
-<body>
+<body data-view="edit">
 
-    <div class="app-header">
-        <h1>Pro Resume Builder & Editor</h1>
-        <p>Aapni details bharein, custom skills add karein, JSON backup rakhein aur live preview dekhein</p>
+<header class="appbar">
+  <div class="brand">
+    <div class="mark">Y</div>
+    <div><b id="brandTitle">Resume Studio</b><span id="brandSub">YugTools</span></div>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn sm ghost" id="btnLang" title="Language">हिं</button>
+  <button class="btn sm ghost hide-sm" id="btnFresh">Start fresh</button>
+  <button class="btn primary" id="btnPrint">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></svg>
+    <span id="btnPrintTxt">PDF</span>
+  </button>
+</header>
+
+<div class="railwrap">
+  <div class="railhead">
+    <span class="t" id="railTitle">Templates</span>
+    <span class="n" id="railCount"></span>
+    <div class="spacer"></div>
+    <span class="n" id="fitNote"></span><span class="n" id="railNow"></span>
+  </div>
+  <div class="tplrail" id="rail"></div>
+</div>
+
+<main class="shell">
+  <section class="panel" id="panel"></section>
+  <section class="stagewrap" id="stagewrap">
+    <div class="stagebox" id="stagebox">
+      <div class="stageinner" id="stageinner">
+        <div class="page" id="page" data-tpl="atlas"></div>
+      </div>
     </div>
-
-    <!-- FORM CONTAINER -->
-    <div class="builder-container">
-
-        <!-- Backup and Restore Bar -->
-        <div class="backup-bar">
-            <div class="backup-title"><i class="fa-solid fa-database"></i> JSON Backup & Restore</div>
-            <div class="backup-buttons">
-                <button class="btn-backup" onclick="exportJSON()"><i class="fa-solid fa-download"></i> Backup (Export JSON)</button>
-                <button class="btn-backup" onclick="document.getElementById('jsonFileInput').click()"><i class="fa-solid fa-upload"></i> Restore (Import JSON)</button>
-                <input type="file" id="jsonFileInput" accept=".json" style="display: none;" onchange="importJSON(event)">
-            </div>
-        </div>
-        
-        <!-- Basic Info -->
-        <div class="form-section-title">
-            <span><i class="fa-solid fa-user"></i> Basic Information</span>
-        </div>
-        <div class="form-grid">
-            <div class="form-group">
-                <label>Full Name</label>
-                <input type="text" id="f_name" value="TINKAL DAS" oninput="updateResume()">
-            </div>
-            <div class="form-group">
-                <label>Designation / Job Title</label>
-                <input type="text" id="f_title" value="SENIOR CDP CUM KITCHEN INCHARGE" oninput="updateResume()">
-            </div>
-            <div class="form-group">
-                <label>Subtitle / Sub-Header</label>
-                <input type="text" id="f_subtitle" value="10 Years of Experience in MultiCuisine | Kitchen Operations | Menu Planning" oninput="updateResume()">
-            </div>
-            <div class="form-group">
-                <label>Profile Photo</label>
-                <input type="file" accept="image/*" onchange="loadPhoto(event)">
-            </div>
-        </div>
-
-        <div class="form-group full-width" style="margin-top: 10px;">
-            <label>Professional Summary</label>
-            <textarea id="f_summary" oninput="updateResume()">Dedicated Chef with 10 years of experience in Indian, Tandoor, Chinese, and Continental cuisine. Skilled in kitchen operations, food preparation, inventory control, food safety, and maintaining high standards of quality and hygiene. A reliable team player committed to delivering exceptional guest satisfaction and continuously improving culinary excellence.</textarea>
-        </div>
-
-        <!-- Contact Info -->
-        <div class="form-section-title">
-            <span><i class="fa-solid fa-address-book"></i> Contact Details</span>
-        </div>
-        <div class="form-grid">
-            <div class="form-group">
-                <label>Phone Numbers</label>
-                <input type="text" id="f_phone" value="+918102115110 / +919661764408" oninput="updateResume()">
-            </div>
-            <div class="form-group">
-                <label>Email Address</label>
-                <input type="email" id="f_email" value="tinkairaj117@gmail.com" oninput="updateResume()">
-            </div>
-            <div class="form-group">
-                <label>Location / Address</label>
-                <input type="text" id="f_address" value="Vill- Mathakesho, PO- Nawadih Kakni, PS- Saraiyahat, District Dumka, Jharkhand, Pin Code 814151" oninput="updateResume()">
-            </div>
-        </div>
-
-        <!-- Personal Details -->
-        <div class="form-section-title">
-            <span><i class="fa-solid fa-id-card"></i> Personal Details</span>
-        </div>
-        <div class="form-grid">
-            <div class="form-group"><label>Father's Name</label><input type="text" id="f_father" value="Mr. Kishan Das" oninput="updateResume()"></div>
-            <div class="form-group"><label>Mother's Name</label><input type="text" id="f_mother" value="Ms. Kanti Devi" oninput="updateResume()"></div>
-            <div class="form-group"><label>Date of Birth</label><input type="text" id="f_dob" value="05-01-1993" oninput="updateResume()"></div>
-            <div class="form-group"><label>Gender</label><input type="text" id="f_gender" value="Male" oninput="updateResume()"></div>
-            <div class="form-group"><label>Nationality</label><input type="text" id="f_nationality" value="Indian" oninput="updateResume()"></div>
-            <div class="form-group"><label>Marital Status</label><input type="text" id="f_marital" value="Married" oninput="updateResume()"></div>
-        </div>
-
-        <!-- DYNAMIC SKILL CATEGORIES -->
-        <div class="form-section-title">
-            <span><i class="fa-solid fa-layer-group"></i> Dynamic Skills & Categories</span>
-            <button class="btn-add" onclick="addSkillCategory()"><i class="fa-solid fa-plus"></i> Add New Skill Category</button>
-        </div>
-        <div id="skills_categories_container">
-            <!-- Dynamic Skill Categories will be appended here -->
-        </div>
-
-        <!-- Languages -->
-        <div class="form-section-title">
-            <span><i class="fa-solid fa-language"></i> Languages</span>
-        </div>
-        <div class="form-group full-width">
-            <label>Languages Spoken (Comma Separated)</label>
-            <input type="text" id="f_languages" value="Hindi, English" oninput="updateResume()">
-        </div>
-
-        <!-- Hobbies & Interests -->
-        <div class="form-section-title">
-            <span><i class="fa-solid fa-icons"></i> Hobbies & Interests</span>
-            <button class="btn-add" onclick="addHobby()"><i class="fa-solid fa-plus"></i> Add Hobby</button>
-        </div>
-        <div id="hobbies_container" class="form-grid">
-            <!-- Hobbies appended here -->
-        </div>
-
-        <!-- Work Experience (Dynamic) -->
-        <div class="form-section-title">
-            <span><i class="fa-solid fa-briefcase"></i> Work Experience</span>
-            <button class="btn-add" onclick="addExperience()"><i class="fa-solid fa-plus"></i> Add Experience</button>
-        </div>
-        <div id="experience_container">
-            <!-- Experience items appended dynamically -->
-        </div>
-
-        <!-- Education (Dynamic) -->
-        <div class="form-section-title">
-            <span><i class="fa-solid fa-graduation-cap"></i> Education</span>
-            <button class="btn-add" onclick="addEducation()"><i class="fa-solid fa-plus"></i> Add Education</button>
-        </div>
-        <div id="education_container">
-            <!-- Education items appended dynamically -->
-        </div>
-
-        <!-- Professional Duties (Dynamic) -->
-        <div class="form-section-title">
-            <span><i class="fa-solid fa-list-check"></i> Professional Duties / Responsibilities</span>
-        </div>
-        <div class="form-group full-width">
-            <label>Duties (Har nayi line ek point banegi)</label>
-            <textarea id="f_duties" oninput="updateResume()">Cooking up tasty, nutritious and well-balanced meals for customers.
-Assisting in the basic preparation of food under supervision.
-Deciding on the quantities of food to be cooked and portion size.
-Creating dishes for clients with special dietary or cultural needs.
-Ensuring kitchen staff wears appropriate clothing and headwear.
-Maintaining correct level of fresh, frozen and dried foods in store room.</textarea>
-        </div>
-
-        <!-- Declaration -->
-        <div class="form-section-title">
-            <span><i class="fa-solid fa-file-signature"></i> Declaration & Footer</span>
-        </div>
-        <div class="form-grid">
-            <div class="form-group"><label>Place</label><input type="text" id="f_place" value="" oninput="updateResume()"></div>
-            <div class="form-group"><label>Date</label><input type="text" id="f_date" value="" oninput="updateResume()"></div>
-        </div>
+    <div class="zoomctl">
+      <button class="btn sm iconbtn" data-zoom="-1" aria-label="Zoom out">−</button>
+      <button class="btn sm" data-zoom="fit" id="zoomFit">Fit</button>
+      <button class="btn sm iconbtn" data-zoom="1" aria-label="Zoom in">+</button>
     </div>
+  </section>
+</main>
 
-    <!-- ACTION BUTTONS -->
-    <div class="action-bar">
-        <button class="btn-action btn-pdf" onclick="window.print()">
-            <i class="fa-solid fa-file-pdf"></i> Download PDF
-        </button>
-        <button class="btn-action btn-word" onclick="downloadWord()">
-            <i class="fa-solid fa-file-word"></i> Download Word (.doc)
-        </button>
-        <button class="btn-action btn-whatsapp" onclick="shareWhatsApp()">
-            <i class="fa-brands fa-whatsapp"></i> Share via WhatsApp
-        </button>
+<nav class="bottombar" id="bottombar">
+  <button class="tab on" data-view="edit">
+    <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+    <span id="tabEdit">Edit</span>
+  </button>
+  <button class="tab" data-view="preview">
+    <svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span id="tabPreview">Preview</span>
+  </button>
+  <button class="tab" data-view="tpl">
+    <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+    <span id="tabTpl">Templates</span>
+  </button>
+</nav>
+
+<div class="sheet" id="tplSheet"></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="jsonIn" accept="application/json,.json" hidden>
+<input type="file" id="photoIn" accept="image/*" hidden>
+
+<style>
+.zoomctl{position:fixed;right:14px;bottom:18px;z-index:50;display:flex;gap:4px;background:rgba(13,19,29,.9);
+  border:1px solid var(--line);border-radius:12px;padding:4px;backdrop-filter:blur(8px)}
+@media (max-width:980px){ .zoomctl{bottom:78px;right:10px} }
+.stagebox{flex:0 0 auto;position:relative}
+.sheet{position:fixed;inset:0;z-index:150;background:rgba(6,9,14,.975);display:none;flex-direction:column}
+.sheet.on{display:flex}
+.sheet>header{display:flex;align-items:center;gap:9px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.sheet .list{overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:9px}
+.sheet .tcard{background:#111826;border:1px solid #22304a;border-radius:12px;padding:9px;text-align:left;display:flex;gap:9px;align-items:flex-start}
+.sheet .tcard.on{border-color:var(--acc);background:#16202f}
+.sheet .tcard .wfr{width:42px;height:54px;flex:0 0 auto;background:#fff;border-radius:3px;overflow:hidden;display:block}
+.sheet .tcard .wfr svg{width:100%;height:100%;display:block}
+.sheet .tcard b{font-size:12px;display:block;line-height:1.2}
+.sheet .tcard span span{font-size:10px;color:var(--mut);line-height:1.35;display:block;margin-top:3px}
+</style>
+
+<script>
+"use strict";
+/* ============================================================
+   YugTools Resume Studio
+   One client-side file. No server, no upload, no tracking.
+   ============================================================ */
+
+const LS_KEY = 'yugtools.resumeStudio.v1';
+const ACCENTS = ['#0f766e','#1d4ed8','#b91c1c','#7c3aed','#c2410c','#0e7490','#334155','#be123c','#166534','#111827'];
+
+/* ---------------- copy (English / हिंदी) ---------------- */
+const T = {
+  en:{
+    appName:'Resume Studio', appSub:'YugTools', templates:'Templates', designs:'designs',
+    print:'PDF', startFresh:'Start fresh', sample:'Load sample', backup:'Backup (.json)', restore:'Restore',
+    tip:'Your draft is saved in this browser as you type. Nothing is sent to any server.',
+    edit:'Edit', preview:'Preview',
+    personal:'Name & headline', contact:'Contact', summary:'Summary', skills:'Skills',
+    experience:'Work experience', education:'Education', projects:'Projects & achievements',
+    extras:'Languages, certificates, duties', personalDetails:'Personal details', declaration:'Declaration',
+    style:'Colour & template',
+    name:'Full name', jobTitle:'Job title / designation', tagline:'Sub-headline (optional)',
+    photo:'Photo (used by templates that have a photo slot)', addPhoto:'Choose photo', removePhoto:'Remove',
+    phone:'Phone', email:'Email', address:'Address', city:'City', linkedin:'LinkedIn', website:'Website / portfolio',
+    summaryPh:'Two or three lines about your experience and what you are good at.',
+    category:'Skill group name', skillsList:'Skills (comma separated)',
+    addSkill:'Add skill group', addExp:'Add job', addEdu:'Add education', addProject:'Add project',
+    role:'Job title', company:'Company', location:'Location', from:'From', to:'To',
+    bullets:'What you did (one point per line)',
+    degree:'Degree / course', institute:'Institute', year:'Year', score:'Score / grade',
+    projName:'Project / achievement', projDetail:'Details',
+    languages:'Languages (comma separated)', hobbies:'Interests (comma separated)',
+    certificates:'Certificates (one per line)', duties:'Key responsibilities (one per line)',
+    father:"Father's name", mother:"Mother's name", dob:'Date of birth', gender:'Gender',
+    nationality:'Nationality', marital:'Marital status',
+    declText:'Declaration text', place:'Place', date:'Date',
+    accent:'Accent colour', tplNote:'Pick any template from the strip above. Your text stays as it is.',
+    saved:'Draft saved', imported:'Draft restored', badFile:'That file could not be read',
+    confirmFresh:'Clear everything and start with a blank resume?', freshDone:'Cleared',
+    confirmSample:'Replace what you typed with the sample resume?', sampleDone:'Sample loaded',
+    printTip:'In the print window choose "Save as PDF" and paper size A4.',
+    up:'Move up', down:'Move down', remove:'Delete',
+    empty:'Nothing added yet', photoNote:'Photo shows in templates with a photo slot.',
+    langName:'Language'
+  },
+  hi:{
+    appName:'रेज़्यूमे स्टूडियो', appSub:'YugTools', templates:'टेम्पलेट', designs:'डिज़ाइन',
+    print:'PDF', startFresh:'नया शुरू करें', sample:'नमूना भरें', backup:'बैकअप (.json)', restore:'रिस्टोर',
+    tip:'आप जो लिखते हैं वह इसी ब्राउज़र में सेव होता है। कहीं भी अपलोड नहीं होता।',
+    edit:'लिखें', preview:'प्रीव्यू',
+    personal:'नाम और पद', contact:'संपर्क', summary:'सारांश', skills:'स्किल्स',
+    experience:'काम का अनुभव', education:'शिक्षा', projects:'प्रोजेक्ट और उपलब्धियाँ',
+    extras:'भाषाएँ, सर्टिफिकेट, ज़िम्मेदारियाँ', personalDetails:'व्यक्तिगत जानकारी', declaration:'घोषणा',
+    style:'रंग और टेम्पलेट',
+    name:'पूरा नाम', jobTitle:'पद / डिज़ाइनेशन', tagline:'उप-शीर्षक (वैकल्पिक)',
+    photo:'फोटो (जिन टेम्पलेट में फोटो की जगह है उनमें दिखेगी)', addPhoto:'फोटो चुनें', removePhoto:'हटाएँ',
+    phone:'फोन', email:'ईमेल', address:'पता', city:'शहर', linkedin:'लिंक्डइन', website:'वेबसाइट',
+    summaryPh:'अपने अनुभव और खूबियों के बारे में दो-तीन लाइन लिखें।',
+    category:'स्किल ग्रुप का नाम', skillsList:'स्किल्स (कॉमा से अलग करें)',
+    addSkill:'नया स्किल ग्रुप', addExp:'नौकरी जोड़ें', addEdu:'शिक्षा जोड़ें', addProject:'प्रोजेक्ट जोड़ें',
+    role:'पद', company:'कंपनी', location:'जगह', from:'से', to:'तक',
+    bullets:'क्या किया (एक लाइन में एक पॉइंट)',
+    degree:'डिग्री / कोर्स', institute:'संस्थान', year:'साल', score:'स्कोर / ग्रेड',
+    projName:'प्रोजेक्ट / उपलब्धि', projDetail:'विवरण',
+    languages:'भाषाएँ (कॉमा से अलग)', hobbies:'रुचियाँ (कॉमा से अलग)',
+    certificates:'सर्टिफिकेट (एक लाइन में एक)', duties:'मुख्य ज़िम्मेदारियाँ (एक लाइन में एक)',
+    father:'पिता का नाम', mother:'माता का नाम', dob:'जन्म तिथि', gender:'लिंग',
+    nationality:'राष्ट्रीयता', marital:'वैवाहिक स्थिति',
+    declText:'घोषणा का टेक्स्ट', place:'स्थान', date:'तारीख',
+    accent:'मुख्य रंग', tplNote:'ऊपर की पट्टी से कोई भी टेम्पलेट चुनें। आपका टेक्स्ट वैसा ही रहेगा।',
+    saved:'ड्राफ्ट सेव हो गया', imported:'ड्राफ्ट रिस्टोर हो गया', badFile:'यह फ़ाइल पढ़ी नहीं जा सकी',
+    confirmFresh:'सब कुछ मिटाकर खाली रेज़्यूमे से शुरू करें?', freshDone:'मिटा दिया',
+    confirmSample:'आपका लिखा हुआ हटाकर नमूना रेज़्यूमे भर दें?', sampleDone:'नमूना भर दिया',
+    printTip:'प्रिंट विंडो में "Save as PDF" चुनें और पेपर साइज़ A4 रखें।',
+    up:'ऊपर', down:'नीचे', remove:'हटाएँ',
+    empty:'अभी कुछ नहीं जोड़ा', photoNote:'फोटो उन्हीं टेम्पलेट में दिखेगी जिनमें फोटो की जगह है।',
+    langName:'भाषा'
+  }
+};
+
+/* ---------------- sample + blank ---------------- */
+const SAMPLE = () => ({
+  name:'Aarav Sharma', title:'Senior Chef de Partie', tagline:'Multi-cuisine kitchens · Kitchen in-charge · 9 years',
+  photo:'',
+  phone:'+91 98765 43210', email:'aarav.sharma@example.com', address:'Sector 45, Gurugram, Haryana 122003',
+  city:'', linkedin:'linkedin.com/in/aaravsharma', website:'',
+  summary:'Chef with 9 years in Indian, Tandoor, Chinese and Continental kitchens. Ran a 14-member section as kitchen in-charge, kept food cost under target for six quarters, and held a clean FSSAI hygiene record across three outlets.',
+  skills:[
+    {title:'Kitchen craft', list:'Indian cuisine, Tandoor, Chinese, Continental, Menu planning, Portion control'},
+    {title:'Kitchen systems', list:'Food costing, Inventory and FIFO, HACCP logs, Vendor negotiation, Team training'}
+  ],
+  experience:[
+    {role:'Chef de Partie (Kitchen in-charge)', company:'Seabreeze Hospitality', location:'Goa',
+     from:'Sep 2023', to:'Present',
+     bullets:'Led a 14-member section across two outlets, running 400 covers on peak nights.\nCut food cost from 34% to 30% in six months through portion control and vendor renegotiation.\nTrained eight junior chefs on HACCP logs and hygiene checks; no audit failure in two years.'},
+    {role:'Chef de Partie', company:'Copper Pot Restaurants', location:'Mumbai',
+     from:'Apr 2021', to:'Aug 2023',
+     bullets:'Ran the tandoor and curry sections for a 180-cover restaurant.\nStandardised 26 recipes with measured yields, which cut daily wastage by a fifth.'},
+    {role:'Commis Chef', company:'Saffron Kitchen', location:'Gurugram',
+     from:'Jan 2016', to:'Mar 2021',
+     bullets:'Prepared Indian and Continental dishes to company recipes during peak service.\nMaintained section hygiene, equipment checks and end-of-day kitchen closing.'}
+  ],
+  education:[
+    {degree:'Diploma in Hotel Management & Catering Technology', institute:'IHM Pusa, New Delhi', year:'2014 - 2016', score:'78%'},
+    {degree:'Class XII (CBSE)', institute:'DAV Public School, Gurugram', year:'2014', score:'82%'}
+  ],
+  projects:[
+    {name:'Kitchen cost-cut drive', detail:'Mapped wastage by station over three months and rebuilt prep quantities. Food cost fell 4 points without a menu change.'}
+  ],
+  languages:'Hindi, English', hobbies:'Cricket, Music, Food photography',
+  certificates:'Food Safety & Hygiene Level 2, FSSAI, 2021\nAdvanced Tandoor Training, 2018',
+  duties:'',
+  father:'Mr. Rajesh Sharma', mother:'Mrs. Sunita Sharma', dob:'12 Aug 1994', gender:'Male',
+  nationality:'Indian', marital:'Married',
+  declText:'I hereby declare that the information given above is true to the best of my knowledge.',
+  place:'Gurugram', date:'December 2026'
+});
+
+const BLANK = () => ({
+  name:'', title:'', tagline:'', photo:'', phone:'', email:'', address:'', city:'', linkedin:'', website:'',
+  summary:'', skills:[{title:'', list:''}], experience:[], education:[], projects:[],
+  languages:'', hobbies:'', certificates:'', duties:'',
+  father:'', mother:'', dob:'', gender:'', nationality:'', marital:'',
+  declText:'', place:'', date:''
+});
+
+/* ---------------- state ---------------- */
+let state = Object.assign({tpl:'atlas', accent:'', lang:'en'}, SAMPLE());
+
+function load(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return null;
+    const o = JSON.parse(raw);
+    if(!o || typeof o !== 'object') return null;
+    return o;
+  }catch(e){ return null; }
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+  catch(e){ toast('Storage full - photo is too large'); }
+}
+const saved = load();
+if(saved) state = Object.assign({tpl:'atlas', accent:'', lang:'en'}, saved);
+if(!state.skills || !state.skills.length) state.skills = [{title:'', list:''}];
+
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nl2br = s => esc(s).replace(/\r?\n/g,'<br>');
+const splitComma = s => String(s||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
+const splitLines = s => String(s||'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+function setPath(obj, path, val){
+  const parts = path.split('.');
+  let cur = obj;
+  for(let i=0;i<parts.length-1;i++){ cur = cur[parts[i]]; if(!cur) return; }
+  cur[parts[parts.length-1]] = val;
+}
+function getPath(obj, path){
+  return path.split('.').reduce((a,k)=> (a==null?a:a[k]), obj);
+}
+let toastTimer=null;
+function toast(msg){
+  const el = $('#toast'); el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>el.classList.remove('on'), 2200);
+}
+
+/* ---------------- form schema ---------------- */
+const FORM = [
+  {id:'personal', label:'personal', open:true, fields:[
+    {k:'name', l:'name'}, {k:'title', l:'jobTitle'}, {k:'tagline', l:'tagline', full:true},
+    {k:'photo', type:'photo', l:'photo'}
+  ]},
+  {id:'contact', label:'contact', fields:[
+    {k:'phone', l:'phone'}, {k:'email', l:'email'},
+    {k:'address', l:'address', full:true}, {k:'city', l:'city'},
+    {k:'linkedin', l:'linkedin'}, {k:'website', l:'website'}
+  ]},
+  {id:'summary', label:'summary', fields:[{k:'summary', type:'textarea', l:'summary', ph:'summaryPh', rows:4}]},
+  {id:'skills', label:'skills', list:'skills', add:'addSkill', item:[
+    {k:'title', l:'category'}, {k:'list', type:'textarea', l:'skillsList', rows:2, full:true}
+  ]},
+  {id:'experience', label:'experience', list:'experience', add:'addExp', item:[
+    {k:'role', l:'role'}, {k:'company', l:'company'},
+    {k:'location', l:'location'}, {k:'from', l:'from'}, {k:'to', l:'to'},
+    {k:'bullets', type:'textarea', l:'bullets', rows:5, full:true}
+  ]},
+  {id:'education', label:'education', list:'education', add:'addEdu', item:[
+    {k:'degree', l:'degree', full:true}, {k:'institute', l:'institute'},
+    {k:'year', l:'year'}, {k:'score', l:'score'}
+  ]},
+  {id:'projects', label:'projects', list:'projects', add:'addProject', item:[
+    {k:'name', l:'projName'}, {k:'detail', type:'textarea', l:'projDetail', rows:3, full:true}
+  ]},
+  {id:'extras', label:'extras', fields:[
+    {k:'languages', l:'languages'}, {k:'hobbies', l:'hobbies'},
+    {k:'certificates', type:'textarea', l:'certificates', rows:3, full:true},
+    {k:'duties', type:'textarea', l:'duties', rows:4, full:true}
+  ]},
+  {id:'personalDetails', label:'personalDetails', fields:[
+    {k:'father', l:'father'}, {k:'mother', l:'mother'},
+    {k:'dob', l:'dob'}, {k:'gender', l:'gender'},
+    {k:'nationality', l:'nationality'}, {k:'marital', l:'marital'}
+  ]},
+  {id:'declaration', label:'declaration', fields:[
+    {k:'declText', type:'textarea', l:'declText', rows:2, full:true},
+    {k:'place', l:'place'}, {k:'date', l:'date'}
+  ]},
+  {id:'style', label:'style', type:'style'}
+];
+
+const BLANK_ITEM = {
+  skills: ()=>({title:'', list:''}),
+  experience: ()=>({role:'', company:'', location:'', from:'', to:'', bullets:''}),
+  education: ()=>({degree:'', institute:'', year:'', score:''}),
+  projects: ()=>({name:'', detail:''})
+};
+
+function fieldHTML(g, f, val, path){
+  const L = T[state.lang];
+  const lab = L[f.l] || f.l;
+  const ph = f.ph ? (L[f.ph]||f.ph) : '';
+  if(f.type === 'photo'){
+    return `<div class="f"><label>${esc(lab)}</label>
+      <div class="photo">
+        <div class="pv">${state.photo ? `<img src="${state.photo}" alt="">` : '—'}</div>
+        <button class="btn sm" data-act="photo">${esc(L.addPhoto)}</button>
+        ${state.photo ? `<button class="btn sm ghost" data-act="removephoto">${esc(L.removePhoto)}</button>` : ''}
+      </div>
+      <div class="hint">${esc(L.photoNote)}</div>
+    </div>`;
+  }
+  const attrs = `data-k="${path}" ${ph?`placeholder="${esc(ph)}"`:''}`;
+  let input;
+  if(f.type === 'textarea') input = `<textarea ${attrs} rows="${f.rows||3}">${esc(val)}</textarea>`;
+  else input = `<input type="text" ${attrs} value="${esc(val)}">`;
+  const cls = f.full ? 'f' : 'f';
+  return `<div class="${cls}"${f.full?' style="grid-column:1/-1"':''}><label>${esc(lab)}</label>${input}${f.hint?`<div class="hint">${esc(L[f.hint]||f.hint)}</div>`:''}</div>`;
+}
+
+function listHTML(g){
+  const L = T[state.lang];
+  const arr = state[g.list] || [];
+  if(!arr.length) return `<div class="tip">${esc(L.empty)}</div>`;
+  return arr.map((item, i)=>`
+    <div class="card">
+      <div class="chead">
+        <b>${i+1}</b><div class="sp"></div>
+        <button class="mini" data-act="up" data-list="${g.list}" data-i="${i}" title="${esc(L.up)}">↑</button>
+        <button class="mini" data-act="down" data-list="${g.list}" data-i="${i}" title="${esc(L.down)}">↓</button>
+        <button class="mini del" data-act="remove" data-list="${g.list}" data-i="${i}" title="${esc(L.remove)}">✕</button>
+      </div>
+      <div class="f2">
+        ${g.item.map(f=> fieldHTML(g, f, item[f.k]||'', `${g.list}.${i}.${f.k}`)).join('')}
+      </div>
+    </div>`).join('');
+}
+
+function styleHTML(){
+  const L = T[state.lang];
+  return `<div class="f"><label>${esc(L.accent)}</label>
+    <div class="swatches">
+      <button class="sw${state.accent===''?' on':''}" data-act="accent" data-c="" style="background:#e5e7eb" title="Template default"></button>
+      ${ACCENTS.map(c=>`<button class="sw${state.accent===c?' on':''}" data-act="accent" data-c="${c}" style="background:${c}"></button>`).join('')}
     </div>
+    <div class="hint">${esc(L.tplNote)}</div>
+  </div>`;
+}
 
-    <h2 class="preview-title">Live Resume Preview</h2>
+function buildPanel(){
+  const L = T[state.lang];
+  const html = FORM.map(g=>{
+    const count = g.list ? ` <span class="cnt">${(state[g.list]||[]).length}</span>` : '';
+    let body = '';
+    if(g.type === 'style') body = styleHTML();
+    else if(g.list) body = `<div id="list-${g.list}">${listHTML(g)}</div>
+      <button class="addbtn" data-act="add" data-list="${g.list}">+ ${esc(L[g.add]||g.add)}</button>`;
+    else body = `<div class="f2">${g.fields.map(f=> fieldHTML(g, f, state[f.k]||'', f.k)).join('')}</div>`;
+    return `<details class="sec"${g.open?' open':''} id="sec-${g.id}">
+      <summary><span class="dot"></span>${esc(L[g.label]||g.label)}${count}<span class="chev">▼</span></summary>
+      <div class="secbody">${body}</div>
+    </details>`;
+  }).join('');
 
-    <!-- RESUME LIVE PREVIEW CONTAINER -->
-    <div class="resume-container" id="resume_preview">
-        <!-- SIDEBAR -->
-        <div class="sidebar">
-            <img src="https://via.placeholder.com/150" id="p_photo" class="profile-img" alt="Photo">
+  $('#panel').innerHTML = `
+    <div class="tip">${esc(L.tip)}</div>
+    <div class="tools">
+      <button class="btn sm" data-act="json">${esc(L.backup)}</button>
+      <button class="btn sm" data-act="jsonin">${esc(L.restore)}</button>
+      <button class="btn sm ghost" data-act="sample">${esc(L.sample)}</button>
+      <button class="btn sm ghost" data-act="fresh">${esc(L.startFresh)}</button>
+    </div>` + html;
+}
 
-            <div class="sidebar-section">
-                <div class="sidebar-title">Contact</div>
-                <div class="contact-item"><i class="fa-solid fa-phone"></i><span id="p_phone"></span></div>
-                <div class="contact-item"><i class="fa-solid fa-envelope"></i><span id="p_email"></span></div>
-                <div class="contact-item"><i class="fa-solid fa-location-dot"></i><span id="p_address"></span></div>
-            </div>
+function refreshList(key){
+  const g = FORM.find(x=>x.list===key);
+  const box = document.getElementById('list-'+key);
+  if(g && box) box.innerHTML = listHTML(g);
+  const sec = document.getElementById('sec-'+g.id);
+  if(sec){ const c = sec.querySelector('.cnt'); if(c) c.textContent = (state[key]||[]).length; }
+}
 
-            <div class="sidebar-section personal-details">
-                <div class="sidebar-title">Personal Details</div>
-                <table>
-                    <tr><td>Father's Name</td><td>: <span id="p_father"></span></td></tr>
-                    <tr><td>Mother's Name</td><td>: <span id="p_mother"></span></td></tr>
-                    <tr><td>Date of Birth</td><td>: <span id="p_dob"></span></td></tr>
-                    <tr><td>Gender</td><td>: <span id="p_gender"></span></td></tr>
-                    <tr><td>Nationality</td><td>: <span id="p_nationality"></span></td></tr>
-                    <tr><td>Marital Status</td><td>: <span id="p_marital"></span></td></tr>
-                </table>
-            </div>
+/* ---------------- events ---------------- */
+$('#panel').addEventListener('input', e=>{
+  const k = e.target.dataset.k;
+  if(!k) return;
+  setPath(state, k, e.target.value);
+  scheduleRender(); scheduleSave();
+});
 
-            <!-- DYNAMIC SKILL CATEGORIES PREVIEW AREA -->
-            <div id="p_skills_container"></div>
+$('#panel').addEventListener('click', e=>{
+  const btn = e.target.closest('[data-act]');
+  if(!btn) return;
+  const act = btn.dataset.act;
+  const L = T[state.lang];
+  if(act === 'add'){
+    const key = btn.dataset.list;
+    state[key] = state[key] || [];
+    state[key].push(BLANK_ITEM[key]());
+    refreshList(key); render(); save();
+  }
+  else if(act === 'remove'){
+    const key = btn.dataset.list, i = +btn.dataset.i;
+    state[key].splice(i,1);
+    if(!state[key].length && key!=='experience') state[key].push(BLANK_ITEM[key]());
+    refreshList(key); render(); save();
+  }
+  else if(act === 'up' || act === 'down'){
+    const key = btn.dataset.list, i = +btn.dataset.i, j = act==='up'? i-1 : i+1;
+    const arr = state[key];
+    if(j>=0 && j<arr.length){ const t = arr[i]; arr[i]=arr[j]; arr[j]=t; refreshList(key); render(); save(); }
+  }
+  else if(act === 'photo'){ $('#photoIn').click(); }
+  else if(act === 'removephoto'){ state.photo=''; buildPanel(); render(); save(); }
+  else if(act === 'accent'){ state.accent = btn.dataset.c; buildPanel(); render(); save(); }
+  else if(act === 'json'){ exportJSON(); }
+  else if(act === 'jsonin'){ $('#jsonIn').click(); }
+  else if(act === 'sample'){
+    if(confirm(L.confirmSample)){ const lang=state.lang, tpl=state.tpl, acc=state.accent;
+      state = Object.assign({lang, tpl, accent:acc}, SAMPLE()); buildPanel(); render(); save(); toast(L.sampleDone); }
+  }
+  else if(act === 'fresh'){
+    if(confirm(L.confirmFresh)){ const lang=state.lang, tpl=state.tpl, acc=state.accent;
+      state = Object.assign({lang, tpl, accent:acc}, BLANK()); buildPanel(); render(); save(); toast(L.freshDone); }
+  }
+});
 
-            <div class="sidebar-section">
-                <div class="sidebar-title">Languages</div>
-                <ul class="sidebar-list" id="p_languages"></ul>
-            </div>
+$('#photoIn').addEventListener('change', e=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 520;
+      const r = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      try{ state.photo = c.toDataURL('image/jpeg', 0.86); }catch(err){ state.photo = reader.result; }
+      buildPanel(); render(); save();
+    };
+    img.onerror = () => { state.photo = reader.result; buildPanel(); render(); save(); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+  e.target.value = '';
+});
 
-            <div class="sidebar-section" id="p_hobbies_section">
-                <div class="sidebar-title">Hobbies & Interests</div>
-                <div class="hobbies-grid" id="p_hobbies"></div>
-            </div>
-        </div>
+$('#jsonIn').addEventListener('change', e=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try{
+      const o = JSON.parse(r.result);
+      if(!o || typeof o!=='object') throw 0;
+      const lang = state.lang;
+      state = Object.assign({tpl:'atlas', accent:'', lang}, o);
+      if(!Array.isArray(state.skills) || !state.skills.length) state.skills=[{title:'',list:''}];
+      ['experience','education','projects'].forEach(k=>{ if(!Array.isArray(state[k])) state[k]=[]; });
+      buildPanel(); render(); save(); syncRail(); toast(T[state.lang].imported);
+    }catch(err){ toast(T[state.lang].badFile); }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+});
 
-        <!-- MAIN CONTENT AREA -->
-        <div class="main-content">
-            <div class="header">
-                <h1 id="p_name"></h1>
-                <div class="header-icon"><i class="fa-solid fa-utensils"></i></div>
-                <h2 id="p_title"></h2>
-                <p id="p_subtitle"></p>
-            </div>
+function exportJSON(){
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = ((state.name||'resume').trim().replace(/\s+/g,'-').toLowerCase() || 'resume') + '-yugtools.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
 
-            <div class="summary" id="p_summary"></div>
+/* ============================================================
+   DATA -> MODEL
+   ============================================================ */
+function model(){
+  const s = state;
+  const dates = (a,b)=> [String(a||'').trim(), String(b||'').trim()].filter(Boolean).join(' - ');
+  const clean = v => String(v==null?'':v).trim();
+  const m = {
+    name:clean(s.name), title:clean(s.title), tagline:clean(s.tagline), photo:s.photo||'',
+    phone:clean(s.phone), email:clean(s.email), address:clean(s.address), city:clean(s.city),
+    linkedin:clean(s.linkedin), website:clean(s.website),
+    summary:clean(s.summary),
+    skills:(s.skills||[]).map(x=>({title:clean(x.title), list:splitComma(x.list)})).filter(x=>x.title||x.list.length),
+    languages:splitComma(s.languages), hobbies:splitComma(s.hobbies),
+    certificates:splitLines(s.certificates), duties:splitLines(s.duties),
+    experience:(s.experience||[]).map(e=>({
+      role:clean(e.role), company:clean(e.company), location:clean(e.location),
+      date:dates(e.from,e.to), bullets:splitLines(e.bullets)
+    })).filter(e=>e.role||e.company||e.bullets.length),
+    education:(s.education||[]).map(e=>({
+      degree:clean(e.degree), institute:clean(e.institute), year:clean(e.year), score:clean(e.score)
+    })).filter(e=>e.degree||e.institute),
+    projects:(s.projects||[]).map(p=>({name:clean(p.name), detail:clean(p.detail)})).filter(p=>p.name||p.detail),
+    personal:[
+      ['Father', clean(s.father)],['Mother', clean(s.mother)],['Date of birth', clean(s.dob)],
+      ['Gender', clean(s.gender)],['Nationality', clean(s.nationality)],['Marital status', clean(s.marital)]
+    ].filter(r=>r[1]),
+    decl:{text:clean(s.declText), place:clean(s.place), date:clean(s.date)}
+  };
+  m.displayName = m.name || 'Your Name';
+  m.displayTitle = m.title || 'Your Job Title';
+  m.contactLines = [m.phone, m.email, m.address || m.city, m.linkedin, m.website].filter(Boolean);
+  m.initials = (m.name||'').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase() || 'Y';
+  return m;
+}
 
-            <div class="main-section">
-                <div class="section-header">
-                    <i class="fa-solid fa-briefcase"></i>
-                    <h3>Professional Experience</h3>
-                </div>
-                <div id="p_experiences"></div>
-            </div>
+/* ============================================================
+   SHARED SECTION BUILDERS
+   Every template composes these; CSS decides how they look.
+   ============================================================ */
+const HD = {summary:'Profile', exp:'Experience', edu:'Education', skills:'Skills', proj:'Projects',
+  certs:'Certifications', langs:'Languages', hobbies:'Interests', personal:'Personal Details',
+  decl:'Declaration', duties:'Key Responsibilities', contact:'Contact', training:'Training'};
 
-            <div class="main-section" id="p_duties_section">
-                <div class="section-header">
-                    <i class="fa-solid fa-list-check"></i>
-                    <h3>Professional Duties</h3>
-                </div>
-                <ul class="details-list" id="p_duties"></ul>
-            </div>
+const B = {
+  sec(title, body, cls){
+    if(!body) return '';
+    return `<section class="r-sec${cls?' '+cls:''}"><h2 class="r-h">${esc(title)}</h2><div class="r-body">${body}</div></section>`;
+  },
+  summary(m, title){
+    return m.summary ? B.sec(title||HD.summary, `<p class="r-sum">${nl2br(m.summary)}</p>`) : '';
+  },
+  experience(m, title){
+    if(!m.experience.length) return '';
+    const body = m.experience.map(e=>`
+      <div class="r-entry">
+        <div class="r-top"><span class="r-role">${esc(e.role)}</span>${e.date?`<span class="r-date">${esc(e.date)}</span>`:''}</div>
+        ${(e.company||e.location)?`<div class="r-sub">${esc(e.company)}${e.company&&e.location?' <span class="r-dot">·</span> ':''}${esc(e.location)}</div>`:''}
+        ${e.bullets.length?`<ul class="r-ul">${e.bullets.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
+      </div>`).join('');
+    return B.sec(title||HD.exp, body);
+  },
+  education(m, title){
+    if(!m.education.length) return '';
+    const body = m.education.map(e=>`
+      <div class="r-entry">
+        <div class="r-top"><span class="r-role">${esc(e.degree)}</span>${e.year?`<span class="r-date">${esc(e.year)}</span>`:''}</div>
+        ${(e.institute||e.score)?`<div class="r-sub">${esc(e.institute)}${e.institute&&e.score?' <span class="r-dot">·</span> ':''}${esc(e.score)}</div>`:''}
+      </div>`).join('');
+    return B.sec(title||HD.edu, body);
+  },
+  projects(m, title){
+    if(!m.projects.length) return '';
+    const body = m.projects.map(p=>`
+      <div class="r-entry">
+        <div class="r-top"><span class="r-role">${esc(p.name)}</span></div>
+        ${p.detail?`<div class="r-sub r-proj">${nl2br(p.detail)}</div>`:''}
+      </div>`).join('');
+    return B.sec(title||HD.proj, body);
+  },
+  skills(m, title){
+    if(!m.skills.length) return '';
+    const body = m.skills.map(g=>`
+      <div class="r-sk">
+        ${g.title?`<div class="r-sk-t">${esc(g.title)}</div>`:''}
+        ${g.list.length?`<div class="r-sk-l">${g.list.map(s=>esc(s)).join(', ')}</div>`:''}
+      </div>`).join('');
+    return B.sec(title||HD.skills, body);
+  },
+  tags(list, title){
+    if(!list.length) return '';
+    return B.sec(title, `<div class="r-tags">${list.map(t=>`<span class="r-tag">${esc(t)}</span>`).join('')}</div>`);
+  },
+  langs(m, title){ return B.tags(m.languages, title||HD.langs); },
+  hobbies(m, title){ return B.tags(m.hobbies, title||HD.hobbies); },
+  certs(m, title){
+    if(!m.certificates.length) return '';
+    return B.sec(title||HD.certs, `<ul class="r-ul r-plain">${m.certificates.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`);
+  },
+  duties(m, title){
+    if(!m.duties.length) return '';
+    return B.sec(title||HD.duties, `<ul class="r-ul">${m.duties.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`);
+  },
+  personal(m, title){
+    if(!m.personal.length) return '';
+    const body = `<div class="r-pers">${m.personal.map(r=>`
+      <div class="r-prow"><span class="r-pk">${esc(r[0])}</span><span class="r-pv">${esc(r[1])}</span></div>`).join('')}</div>`;
+    return B.sec(title||HD.personal, body);
+  },
+  contact(m, title){
+    const items = [
+      m.phone && ['Phone', m.phone], m.email && ['Email', m.email],
+      (m.address||m.city) && ['Address', m.address||m.city],
+      m.linkedin && ['LinkedIn', m.linkedin], m.website && ['Website', m.website]
+    ].filter(Boolean);
+    if(!items.length) return '';
+    const body = `<div class="r-contact">${items.map(i=>`
+      <div class="r-ci"><span class="r-k">${esc(i[0])}</span><span class="r-v">${esc(i[1])}</span></div>`).join('')}</div>`;
+    return B.sec(title||HD.contact, body);
+  },
+  decl(m, title){
+    const d = m.decl;
+    if(!d.text && !d.place && !d.date) return '';
+    return B.sec(title||HD.decl, `
+      ${d.text?`<p class="r-decl-t">${nl2br(d.text)}</p>`:''}
+      <div class="r-decl">
+        <div class="r-decl-l">${d.place?`<div>Place: ${esc(d.place)}</div>`:''}${d.date?`<div>Date: ${esc(d.date)}</div>`:''}</div>
+        <div class="r-decl-r">${m.name?`<div class="r-sign">${esc(m.name)}</div><div class="r-sign-l">Signature</div>`:''}</div>
+      </div>`);
+  },
+  contactInline(m, sep){
+    const parts = [m.phone, m.email, m.address||m.city, m.linkedin, m.website].filter(Boolean);
+    return parts.map(p=>esc(p)).join(`<span class="r-sep">${sep||'•'}</span>`);
+  }
+};
 
-            <div class="main-section">
-                <div class="section-header">
-                    <i class="fa-solid fa-graduation-cap"></i>
-                    <h3>Education</h3>
-                </div>
-                <div id="p_educations"></div>
-            </div>
+/* ============================================================
+   WIREFRAME THUMBNAILS for the picker
+   ============================================================ */
+function wire(kind, acc){
+  const c = acc || '#94a3b8';
+  const l = '#cbd5e1', d = '#e2e8f0';
+  const R = (x,y,w,h,f,r)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r||1}" fill="${f}"/>`;
+  let s = '';
+  switch(kind){
+    case 'single':
+      s = R(12,10,36,4,'#334155',1)+R(12,18,60,2,l,1)+R(12,24,96,2,d,1)
+        + [0,1,2].map(i=>R(12,36+i*22,96,2,c,1)+R(12,41+i*22,90,2,d,1)+R(12,45+i*22,84,2,d,1)).join('');
+      break;
+    case 'rail':
+      s = R(0,0,34,120,c,0)+R(8,10,18,18,'#ffffff',9)+R(6,34,22,2,'#ffffff',1)+R(6,39,18,2,'#ffffff88',1)
+        + R(6,50,22,2,'#ffffff',1)+R(6,55,16,2,'#ffffff88',1)+R(6,66,22,2,'#ffffff',1)+R(6,71,18,2,'#ffffff88',1)
+        + R(42,10,60,5,'#334155',1)+R(42,19,40,2,l,1)
+        + [0,1,2].map(i=>R(42,32+i*20,64,2,c,1)+R(42,37+i*20,58,2,d,1)+R(42,41+i*20,50,2,d,1)).join('');
+      break;
+    case 'railR':
+      s = R(0,8,74,6,'#334155',1)+R(0,17,50,2,l,1)
+        + [0,1,2].map(i=>R(0,30+i*22,74,2,c,1)+R(0,35+i*22,68,2,d,1)+R(0,39+i*22,60,2,d,1)).join('')
+        + R(82,8,34,110,d,3)+R(86,14,26,2,c,1)+R(86,19,20,2,l,1)+R(86,26,26,2,c,1)+R(86,31,22,2,l,1)+R(86,38,26,2,c,1)+R(86,43,18,2,l,1);
+      break;
+    case 'band':
+      s = R(0,0,120,26,c,0)+R(10,8,50,5,'#ffffff',1)+R(10,16,34,2,'#ffffffaa',1)+R(10,20,28,2,'#ffffff77',1)
+        + R(10,34,58,2,c,1)+R(10,39,54,2,d,1)+R(10,43,48,2,d,1)
+        + R(10,54,58,2,c,1)+R(10,59,54,2,d,1)+R(10,63,46,2,d,1)
+        + R(74,34,36,2,c,1)+R(74,39,32,2,d,1)+R(74,43,28,2,d,1)+R(74,52,36,2,c,1)+R(74,57,30,2,d,1)+R(74,61,26,2,d,1);
+      break;
+    case 'timeline':
+      s = R(34,8,60,5,'#334155',1)+R(34,17,40,2,l,1)+R(41,26,1.5,88,d,0)
+        + [0,1,2].map(i=>`<circle cx="42" cy="${34+i*26}" r="2.4" fill="${c}"/>`+R(48,31+i*26,52,2,c,1)+R(48,36+i*26,46,2,d,1)+R(48,40+i*26,40,2,d,1)+R(10,31+i*26,24,2,l,1)).join('');
+      break;
+    case 'two':
+      s = R(10,10,100,5,'#334155',1)+R(10,19,60,2,l,1)
+        + R(10,30,44,2,c,1)+R(10,35,44,2,d,1)+R(10,39,40,2,d,1)+R(10,48,44,2,c,1)+R(10,53,44,2,d,1)+R(10,57,36,2,d,1)
+        + R(66,30,44,2,c,1)+R(66,35,44,2,d,1)+R(66,39,40,2,d,1)+R(66,48,44,2,c,1)+R(66,53,44,2,d,1)+R(66,57,36,2,d,1);
+      break;
+    case 'grid':
+      s = R(0,0,120,18,'#334155',0)+R(10,6,40,5,'#ffffff',1)+R(10,13,26,2,'#ffffff99',1)
+        + [0,1,2,3].map(i=>`<rect x="${10+(i%2)*54}" y="${26+Math.floor(i/2)*40}" width="46" height="34" rx="3" fill="none" stroke="${l}" stroke-width="1.4"/>`
+          + R(14+(i%2)*54,31+Math.floor(i/2)*40,26,2,c,1)+R(14+(i%2)*54,36+Math.floor(i/2)*40,36,2,d,1)+R(14+(i%2)*54,40+Math.floor(i/2)*40,32,2,d,1)).join('');
+      break;
+    case 'hero':
+      s = R(0,0,120,34,c,0)+R(0,34,120,6,'#ffffff',0)+R(10,10,54,6,'#ffffff',1)+R(10,20,36,2,'#ffffffcc',1)+R(88,6,22,22,'#ffffff',11)
+        + R(10,46,100,2,d,1)+R(10,51,94,2,d,1)
+        + R(10,62,46,2,c,1)+R(10,67,46,2,d,1)+R(10,71,40,2,d,1)
+        + R(64,62,46,2,c,1)+R(64,67,46,2,d,1)+R(64,71,38,2,d,1);
+      break;
+    case 'mono':
+      s = R(10,8,44,4,'#334155',1)+R(10,15,70,1.6,l,0)+R(10,22,90,1.6,d,0)
+        + [0,1,2].map(i=>R(10,30+i*22,30,1.8,c,0)+R(44,30+i*22,66,1.8,d,0)+R(10,34+i*22,88,1.8,d,0)).join('');
+      break;
+    default:
+      s = R(10,10,100,5,'#334155',1)+R(10,20,90,2,d,1);
+  }
+  return `<svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="#fff"/>${s}</svg>`;
+}
 
-            <div class="main-section">
-                <div class="section-header">
-                    <i class="fa-solid fa-file-lines"></i>
-                    <h3>Declaration</h3>
-                </div>
-                <div style="font-size: 11px; color: #334155;">I hereby declare that the above information is true to the best of my knowledge and belief.</div>
-                <div class="declaration-footer">
-                    <div>
-                        <p>Place : <span id="p_place"></span></p>
-                        <p>Date : <span id="p_date"></span></p>
-                    </div>
-                    <div style="text-align: center;">
-                        <span class="signature-font" id="p_sig_name"></span>
-                        <p>(<span id="p_sig_sub"></span>)</p>
-                    </div>
-                </div>
-            </div>
-        </div>
+/* ============================================================
+   TEMPLATE REGISTRY
+   Add a 21st template: append one object here (id, name, group,
+   desc, wire, accent, render, css). Nothing else needs touching.
+   ============================================================ */
+const PH = (m, cls) => m.photo ? `<img class="ph ${cls||''}" src="${m.photo}" alt="">` : '';
+const withCls = (html, cls) => html.replace('class="r-sec"', `class="r-sec ${cls}"`);
+
+const TEMPLATES = [
+
+/* 1 */
+{
+  id:'atlas', name:'Atlas', group:'ATS', wire:'single', photo:false, accent:'#111827',
+  desc:'Plain single column, black on white, no photo or icons. The safest shape for job-portal screening.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <h1>${esc(m.displayName)}</h1>
+      ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+      ${m.tagline?`<div class="tag">${esc(m.tagline)}</div>`:''}
+      <div class="ct">${B.contactInline(m)}</div>
+    </header>
+    ${B.summary(m)}
+    ${B.experience(m)}
+    ${B.education(m)}
+    ${B.skills(m)}
+    ${B.projects(m)}
+    ${B.certs(m)}
+    ${B.duties(m)}
+    ${B.langs(m)}
+    ${B.hobbies(m)}
+    ${B.personal(m)}
+    ${B.decl(m)}
+  </div>`; },
+  css:`[data-tpl="atlas"] .doc{font-family:Arial,Helvetica,"DejaVu Sans",sans-serif;font-size:10pt;color:#111;padding:16mm 16mm 14mm}
+  [data-tpl="atlas"] .hd{margin-bottom:5mm}
+  [data-tpl="atlas"] h1{margin:0;font-size:21pt;line-height:1.1;letter-spacing:.07em;text-transform:uppercase}
+  [data-tpl="atlas"] .ttl{margin-top:1.8mm;font-size:11.6pt;font-weight:700}
+  [data-tpl="atlas"] .tag{margin-top:.9mm;font-size:9.4pt;color:#3a3a3a}
+  [data-tpl="atlas"] .ct{margin-top:2.6mm;font-size:9.2pt;line-height:1.65;color:#1c1c1c}
+  [data-tpl="atlas"] .r-h{font-size:9.6pt;letter-spacing:.1em;border-bottom:.35mm solid #111;padding-bottom:.9mm;margin-bottom:2.4mm}
+  [data-tpl="atlas"] .r-sec{margin-bottom:4.8mm}
+  [data-tpl="atlas"] .r-tag{border:.25mm solid #999;border-radius:1mm;padding:.3mm 1.6mm;font-size:8.8pt}`
+},
+
+/* 2 */
+{
+  id:'keystone', name:'Keystone', group:'Sidebar', wire:'rail', photo:true, accent:'#0f766e',
+  desc:'Full-height coloured rail on the left for photo, contact and skills; the story runs in the wide column.',
+  render(m){ return `<div class="doc">
+    <aside class="rail">
+      ${PH(m,'photo')}
+      <div class="nm">
+        <div class="n1">${esc(m.displayName)}</div>
+        ${m.title?`<div class="n2">${esc(m.title)}</div>`:''}
+      </div>
+      ${B.contact(m)}
+      ${B.skills(m)}
+      ${B.langs(m)}
+      ${B.hobbies(m)}
+      ${B.personal(m)}
+    </aside>
+    <main class="main">
+      ${m.tagline?`<div class="tg">${esc(m.tagline)}</div>`:''}
+      ${B.summary(m)}
+      ${B.experience(m)}
+      ${B.education(m)}
+      ${B.projects(m)}
+      ${B.certs(m)}
+      ${B.duties(m)}
+      ${B.decl(m)}
+    </main>
+  </div>`; },
+  css:`[data-tpl="keystone"] .doc{display:flex;align-items:stretch;min-height:297mm;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.8pt;color:#1a2028}
+  [data-tpl="keystone"] .rail{width:66mm;flex:0 0 66mm;background:color-mix(in srgb, var(--acc) 13%, #fff);color:#132029;border-left:3mm solid var(--acc);padding:12mm 8mm 12mm}
+  [data-tpl="keystone"] .rail .ph{width:30mm;height:30mm;border-radius:50%;border:.8mm solid #fff;box-shadow:0 0 0 .5mm var(--acc);margin:0 auto 5mm}
+  [data-tpl="keystone"] .nm{margin-bottom:6mm}
+  [data-tpl="keystone"] .n1{font-size:17pt;font-weight:800;line-height:1.12;letter-spacing:-.01em}
+  [data-tpl="keystone"] .n2{margin-top:1.4mm;font-size:9pt;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700}
+  [data-tpl="keystone"] .rail .r-h{font-size:8.4pt;letter-spacing:.16em;color:var(--acc);border-bottom:.3mm solid color-mix(in srgb, var(--acc) 35%, #fff);padding-bottom:1mm;margin-bottom:2.4mm}
+  [data-tpl="keystone"] .rail .r-sec{margin-bottom:5.5mm}
+  [data-tpl="keystone"] .rail .r-ci{display:block;margin-bottom:2mm;font-size:9pt;line-height:1.4;word-break:break-word}
+  [data-tpl="keystone"] .rail .r-k{display:block;font-size:7.4pt;letter-spacing:.12em;text-transform:uppercase;color:#5c6a75;margin-bottom:.2mm}
+  [data-tpl="keystone"] .rail .r-sk-t{font-size:9pt}
+  [data-tpl="keystone"] .rail .r-sk-l{font-size:8.8pt;line-height:1.45}
+  [data-tpl="keystone"] .rail .r-tag{border:.25mm solid color-mix(in srgb, var(--acc) 35%, #fff);border-radius:1mm;padding:.3mm 1.4mm;font-size:8.4pt;background:#fff}
+  [data-tpl="keystone"] .rail .r-pers{grid-template-columns:1fr}
+  [data-tpl="keystone"] .rail .r-pk{min-width:0;display:block;font-size:7.4pt;letter-spacing:.1em;text-transform:uppercase;color:#5c6a75}
+  [data-tpl="keystone"] .rail .r-pv{font-size:8.8pt}
+  [data-tpl="keystone"] .main{flex:1;padding:12mm 12mm 12mm 10mm;min-width:0}
+  [data-tpl="keystone"] .tg{font-size:9pt;letter-spacing:.06em;color:#5b6875;border-left:.8mm solid var(--acc);padding-left:2.4mm;margin-bottom:5mm}
+  [data-tpl="keystone"] .r-h{font-size:8.8pt;letter-spacing:.14em;color:var(--acc);margin-bottom:2.4mm}
+  [data-tpl="keystone"] .r-sec{margin-bottom:5mm}
+  [data-tpl="keystone"] .r-role{font-size:10.4pt}`
+},
+
+/* 3 */
+{
+  id:'slate', name:'Slate', group:'Header band', wire:'band', photo:false, accent:'#1d4ed8',
+  desc:'Solid colour band across the top with name and contact, then a two-column body under it.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <div>
+        <h1>${esc(m.displayName)}</h1>
+        ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+      </div>
+      <div class="ct">${[m.phone,m.email,m.address||m.city,m.linkedin,m.website].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+    </header>
+    <div class="cols">
+      <main class="col main">
+        ${m.tagline?`<div class="tg">${esc(m.tagline)}</div>`:''}
+        ${B.summary(m)}
+        ${B.experience(m)}
+        ${B.projects(m)}
+        ${B.duties(m)}
+        ${B.decl(m)}
+      </main>
+      <aside class="col side">
+        ${B.education(m)}
+        ${B.skills(m)}
+        ${B.certs(m)}
+        ${B.langs(m)}
+        ${B.hobbies(m)}
+        ${B.personal(m)}
+      </aside>
     </div>
+  </div>`; },
+  css:`[data-tpl="slate"] .doc{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.8pt;color:#1b2430;min-height:297mm}
+  [data-tpl="slate"] .hd{background:color-mix(in srgb, var(--acc) 12%, #fff);color:#132029;border-top:6mm solid var(--acc);padding:12mm 14mm 9mm;position:relative}
+  [data-tpl="slate"] .hd>div:first-child{padding-right:74mm}
+  [data-tpl="slate"] h1{margin:0;font-size:25pt;line-height:1.05;font-weight:800;letter-spacing:-.015em}
+  [data-tpl="slate"] .ttl{margin-top:2mm;font-size:10.4pt;letter-spacing:.18em;text-transform:uppercase;color:var(--acc);font-weight:700}
+  [data-tpl="slate"] .ct{position:absolute;right:14mm;bottom:9mm;width:66mm;display:flex;flex-direction:column;gap:1.2mm;font-size:8.8pt;text-align:right;color:#2c3a46;word-break:break-word}
+  [data-tpl="slate"] .cols{display:grid;grid-template-columns:1.65fr 1fr;gap:9mm;padding:9mm 14mm 14mm;align-items:start}
+  [data-tpl="slate"] .main{min-width:0}
+  [data-tpl="slate"] .side{min-width:0;border-left:.3mm solid #d8e0ea;padding-left:7mm}
+  [data-tpl="slate"] .tg{font-size:9pt;color:#4b5a6b;margin-bottom:4mm}
+  [data-tpl="slate"] .r-h{font-size:8.8pt;letter-spacing:.14em;color:var(--acc);margin-bottom:2.2mm}
+  [data-tpl="slate"] .r-sec{margin-bottom:4.6mm}
+  [data-tpl="slate"] .side .r-h{font-size:8.4pt;border-bottom:.25mm solid #d8e0ea;padding-bottom:1mm}
+  [data-tpl="slate"] .side .r-sk-t{font-size:9pt}
+  [data-tpl="slate"] .r-tag{background:#eef2f8;border-radius:1mm;padding:.4mm 1.6mm;font-size:8.4pt}`
+},
 
-    <!-- JAVASCRIPT LOGIC -->
-    <script>
-        // Initial Default Data Replaced with Exact PDF Data
-        const initialSkillCategories = [
-            {
-                title: "Key Skills",
-                skills: "Indian Cuisine, Tandoor Specialities, Chinese Cuisine, Continental Cuisine, Menu Planning & Development, Kitchen Management, Food Costing & Control, Inventory Management, Hygiene & Food Safety, Team Leadership, Quality Control, Customer Satisfaction"
-            }
-        ];
+/* 4 */
+{
+  id:'meridian', name:'Meridian', group:'Timeline', wire:'timeline', photo:false, accent:'#b45309',
+  desc:'Dates sit in their own left column on a dotted timeline, so the career reads as a sequence.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <h1>${esc(m.displayName)}</h1>
+      <div class="right">
+        ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+        <div class="ct">${B.contactInline(m,'·')}</div>
+      </div>
+    </header>
+    ${m.tagline?`<div class="tg">${esc(m.tagline)}</div>`:''}
+    ${B.summary(m)}
+    ${withCls(B.experience(m),'tl')}
+    ${withCls(B.education(m),'tl')}
+    ${B.skills(m)}
+    ${B.projects(m)}
+    ${B.certs(m)}
+    ${B.duties(m)}
+    ${B.langs(m)}
+    ${B.hobbies(m)}
+    ${B.personal(m)}
+    ${B.decl(m)}
+  </div>`; },
+  css:`[data-tpl="meridian"] .doc{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.8pt;color:#1d2530;padding:14mm 15mm 13mm}
+  [data-tpl="meridian"] .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;border-bottom:.6mm solid #1d2530;padding-bottom:3.5mm;flex-wrap:wrap}
+  [data-tpl="meridian"] h1{margin:0;font-size:22pt;line-height:1.05;letter-spacing:-.01em;font-weight:800}
+  [data-tpl="meridian"] .right{text-align:right}
+  [data-tpl="meridian"] .ttl{font-size:10pt;font-weight:700;color:var(--acc);letter-spacing:.06em;text-transform:uppercase}
+  [data-tpl="meridian"] .ct{margin-top:1.6mm;font-size:8.4pt;color:#55616f;max-width:95mm;line-height:1.5}
+  [data-tpl="meridian"] .tg{margin-top:3mm;font-size:9pt;color:#55616f}
+  [data-tpl="meridian"] .r-h{font-size:9pt;letter-spacing:.12em;color:var(--acc);margin-bottom:2.4mm}
+  [data-tpl="meridian"] .r-sec{margin-bottom:4.6mm}
+  [data-tpl="meridian"] .r-sec.tl .r-body{position:relative;padding-left:34mm}
+  [data-tpl="meridian"] .r-sec.tl .r-body::before{content:"";position:absolute;left:29.5mm;top:1mm;bottom:1mm;width:.3mm;background:#cfd8e3}
+  [data-tpl="meridian"] .tl .r-entry{position:relative;margin-bottom:3.4mm}
+  [data-tpl="meridian"] .tl .r-entry::before{content:"";position:absolute;left:-5.2mm;top:1.4mm;width:2.4mm;height:2.4mm;border-radius:50%;background:var(--acc);border:.6mm solid #fff}
+  [data-tpl="meridian"] .tl .r-top{display:block}
+  [data-tpl="meridian"] .tl .r-date{position:absolute;left:-34mm;top:.2mm;width:26mm;text-align:right;font-size:8.4pt;color:#5a6674;opacity:1}
+  [data-tpl="meridian"] .r-tag{border:.25mm solid #cfd8e3;border-radius:4mm;padding:.4mm 1.8mm;font-size:8.4pt}`
+},
 
-        const initialHobbies = [
-            { icon: "fa-cricket-bat-ball", name: "Cricket" },
-            { icon: "fa-headphones", name: "Music" }
-        ];
+/* 5 */
+{
+  id:'verso', name:'Verso', group:'Editorial', wire:'single', photo:false, accent:'#7c3aed',
+  desc:'Serif editorial page with wide margins and small-caps headings. Quiet, book-like, no colour blocks.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <h1>${esc(m.displayName)}</h1>
+      ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+      ${m.tagline?`<div class="tag">${esc(m.tagline)}</div>`:''}
+      <div class="ct">${B.contactInline(m,'/')}</div>
+    </header>
+    ${B.summary(m)}
+    ${B.experience(m)}
+    ${B.education(m)}
+    ${B.skills(m)}
+    ${B.projects(m)}
+    ${B.certs(m)}
+    ${B.langs(m)}
+    ${B.hobbies(m)}
+    ${B.decl(m)}
+  </div>`; },
+  css:`[data-tpl="verso"] .doc{font-family:Georgia,"Times New Roman","DejaVu Serif",serif;font-size:10pt;line-height:1.46;color:#1b1b1b;padding:16mm 18mm 14mm}
+  [data-tpl="verso"] .hd{text-align:center;margin-bottom:6mm}
+  [data-tpl="verso"] h1{margin:0;font-size:25pt;font-weight:400;letter-spacing:.02em;line-height:1.15}
+  [data-tpl="verso"] .ttl{margin-top:2mm;font-size:10.4pt;font-variant:small-caps;letter-spacing:.16em;color:var(--acc)}
+  [data-tpl="verso"] .tag{margin-top:1.4mm;font-size:9.4pt;font-style:italic;color:#4a4a4a}
+  [data-tpl="verso"] .ct{margin-top:3mm;font-size:8.2pt;letter-spacing:.1em;text-transform:uppercase;color:#5c5c5c;line-height:1.7}
+  [data-tpl="verso"] .r-h{font-size:8.4pt;letter-spacing:.24em;font-weight:400;font-variant:small-caps;border-bottom:.2mm solid #b9b9b9;padding-bottom:1.2mm;margin-bottom:2.6mm}
+  [data-tpl="verso"] .r-sec{margin-bottom:4.4mm}
+  [data-tpl="verso"] .r-role{font-style:italic;font-weight:400;font-size:10.6pt}
+  [data-tpl="verso"] .r-date{font-size:8.6pt;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+  [data-tpl="verso"] .r-sub{font-size:9.4pt;color:#444}
+  [data-tpl="verso"] .r-tag{padding:0;font-size:9.4pt}
+  [data-tpl="verso"] .r-tag+.r-tag::before{content:"·";margin:0 1.8mm;color:#999}`
+},
 
-        const initialExperience = [
-            { 
-                duration: "Jan 2016 –\nMar 2021", 
-                title: "Chef De Partie (CDP)", 
-                company: "Barbeque Nation, Nasik", 
-                details: "Prepared high-quality Indian, Tandoor, and Continental dishes as per company standards.\nMaintained consistency in food taste, quality, and presentation.\nEnsured proper food hygiene and safety standards in the kitchen.\nManaged food preparation during peak hours while maintaining timely service.\nMonitored stock levels and coordinated with the store department for inventory requirements.\nMinimized food wastage through proper planning and portion control.\nWorked closely with the Head Chef to ensure smooth kitchen operations.\nTrained and guided junior kitchen staff in food preparation and kitchen discipline.\nMaintained cleanliness of kitchen equipment and workstations at all times.\nFollowed standard recipes and company SOPs to ensure guest satisfaction." 
-            },
-            { 
-                duration: "Apr 2021 –\nAug 2023", 
-                title: "Chef De Partie (CDP)", 
-                company: "Haldiram, Mumbai", 
-                details: "Supervised daily kitchen operations and ensured smooth workflow.\nPrepared high-quality dishes while maintaining consistency in taste and presentation.\nEnsured compliance with food safety, hygiene, and sanitation standards.\nMonitored food quality and maintained proper portion control.\nCoordinated with the kitchen team to ensure timely food preparation and service.\nAssisted the Head Chef in menu execution and daily kitchen planning.\nManaged inventory, stock rotation, and proper storage of food items.\nReduced food wastage through effective planning and efficient kitchen practices.\nTrained junior chefs and kitchen staff on food preparation and hygiene standards.\nMaintained discipline, cleanliness, and organization throughout the kitchen." 
-            },
-            { 
-                duration: "Sep 2023 –\nPresent", 
-                title: "Chef De Partie (CDP)", 
-                company: "Onora Hospitality Pvt. Ltd., Goa", 
-                details: "Led kitchen operations and ensured smooth coordination among team members.\nMaintained high standards of food quality, hygiene, and presentation.\nSupervised food preparation and ensured timely service during busy hours.\nAssisted the Executive Chef in menu planning and daily kitchen operations.\nManaged inventory, stock control, and proper storage of food items.\nEnsured compliance with food safety and sanitation standards.\nTrained and guided junior chefs to improve kitchen efficiency.\nReduced food wastage through proper planning and portion control.\nMaintained discipline and cleanliness throughout the kitchen.\nFocused on delivering excellent food quality and guest satisfaction." 
-            }
-        ];
+/* 6 */
+{
+  id:'crisp', name:'Crisp', group:'Developer', wire:'mono', photo:false, accent:'#0e7490',
+  desc:'Monospace section labels and dates, one-line job heads, skills as a label-to-list table. Built for engineers.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <h1>${esc(m.displayName)}</h1>
+      <div class="meta">
+        ${m.title?`<span class="ttl">${esc(m.title)}</span>`:''}
+        ${m.tagline?`<span class="tag">${esc(m.tagline)}</span>`:''}
+      </div>
+      <div class="ct">${B.contactInline(m,'|')}</div>
+    </header>
+    ${B.summary(m)}
+    ${withCls(B.experience(m),'one')}
+    ${B.skills(m)}
+    ${B.projects(m)}
+    ${B.education(m)}
+    ${B.certs(m)}
+    ${B.langs(m)}
+    ${B.hobbies(m)}
+    ${B.decl(m)}
+  </div>`; },
+  css:`[data-tpl="crisp"] .doc{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.6pt;line-height:1.44;color:#101820;padding:14mm 15mm 13mm}
+  [data-tpl="crisp"] .hd{border-bottom:.3mm solid #101820;padding-bottom:3mm;margin-bottom:5mm}
+  [data-tpl="crisp"] h1{margin:0;font-size:20pt;font-weight:800;letter-spacing:-.02em}
+  [data-tpl="crisp"] .meta{margin-top:1.4mm;display:flex;gap:3mm;flex-wrap:wrap;align-items:baseline}
+  [data-tpl="crisp"] .ttl{font-family:ui-monospace,"Courier New",monospace;font-size:9pt;color:var(--acc);letter-spacing:.04em}
+  [data-tpl="crisp"] .tag{font-size:9pt;color:#5b6773}
+  [data-tpl="crisp"] .ct{margin-top:2.2mm;font-family:ui-monospace,"Courier New",monospace;font-size:8.2pt;color:#3d4956;line-height:1.7}
+  [data-tpl="crisp"] .r-h{font-family:ui-monospace,"Courier New",monospace;font-size:8.2pt;letter-spacing:.14em;color:var(--acc);margin-bottom:2mm}
+  [data-tpl="crisp"] .r-h::before{content:"// ";opacity:.6}
+  [data-tpl="crisp"] .r-sec{margin-bottom:4.4mm}
+  [data-tpl="crisp"] .one .r-top{display:block}
+  [data-tpl="crisp"] .one .r-date{display:inline;font-family:ui-monospace,"Courier New",monospace;font-size:8.2pt;color:#5b6773;margin-left:2mm}
+  [data-tpl="crisp"] .one .r-date::before{content:"— "}
+  [data-tpl="crisp"] .one .r-sub{font-family:ui-monospace,"Courier New",monospace;font-size:8.4pt;color:#3d4956}
+  [data-tpl="crisp"] .r-sk{display:grid;grid-template-columns:32mm 1fr;gap:3mm;margin-bottom:1.4mm}
+  [data-tpl="crisp"] .r-sk-t{font-weight:700;font-size:9pt}
+  [data-tpl="crisp"] .r-sk-l{font-size:9pt;color:#2a3541}
+  [data-tpl="crisp"] .r-tag{font-family:ui-monospace,"Courier New",monospace;font-size:8.2pt;background:#eef3f6;border-radius:1mm;padding:.4mm 1.6mm}`
+},
 
-        const initialEducation = [
-            { year: "2011", title: "10th (Matriculation)", institute: "RK High School, Saraiyahat, Dumka, Jharkhand" },
-            { year: "2013", title: "12th (Intermediate)", institute: "BN JHA Memorial Inter College, Devghar, Jharkhand" },
-            { year: "2014 – 2015", title: "Diploma in Hotel Management", institute: "Institute of Science & Management, Pundag, Ranchi, Jharkhand" },
-            { year: "06 June 2014 –\n27 Nov 2014", title: "Industrial Training", institute: "The Aananda Imperial\nAddress: Vyapar Vihar Road, near FCI Chowk, Bilaspur, Chhattisgarh, 495001" }
-        ];
+/* 7 */
+{
+  id:'regent', name:'Regent', group:'Executive', wire:'single', photo:false, accent:'#111827',
+  desc:'Centred serif letterhead with a double rule and letter-spaced headings. Senior, formal, print-heavy.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <h1>${esc(m.displayName)}</h1>
+      ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+      <div class="ct">${B.contactInline(m,'·')}</div>
+    </header>
+    ${B.summary(m,'Executive Summary')}
+    ${B.experience(m)}
+    ${B.education(m)}
+    ${B.skills(m)}
+    ${B.projects(m)}
+    ${B.certs(m)}
+    ${B.langs(m)}
+    ${B.personal(m)}
+    ${B.decl(m)}
+  </div>`; },
+  css:`[data-tpl="regent"] .doc{font-family:Georgia,"Times New Roman","DejaVu Serif",serif;font-size:9.8pt;line-height:1.40;color:#141414;padding:12mm 16mm 10mm}
+  [data-tpl="regent"] .hd{text-align:center;border-top:.7mm solid #141414;border-bottom:.25mm solid #141414;padding:4mm 0 3.4mm;margin-bottom:5mm}
+  [data-tpl="regent"] h1{margin:0;font-size:23pt;font-weight:400;letter-spacing:.2em;text-transform:uppercase;line-height:1.2}
+  [data-tpl="regent"] .ttl{margin-top:2.2mm;font-size:8.6pt;letter-spacing:.3em;text-transform:uppercase;color:#3a3a3a}
+  [data-tpl="regent"] .ct{margin-top:2.8mm;font-size:8.4pt;letter-spacing:.05em;color:#3a3a3a;line-height:1.6}
+  [data-tpl="regent"] .r-h{text-align:center;font-size:8.2pt;letter-spacing:.26em;font-weight:400;margin-bottom:2.4mm}
+  [data-tpl="regent"] .r-h::after{content:"";display:block;width:12mm;height:.35mm;background:var(--acc);margin:1.8mm auto 0}
+  [data-tpl="regent"] .r-sec{margin-bottom:4mm}
+  [data-tpl="regent"] .r-sum{text-align:center;font-style:italic;font-size:10pt;line-height:1.52;padding:0 5mm}
+  [data-tpl="regent"] .r-role{font-variant:small-caps;letter-spacing:.08em;font-size:11pt;font-weight:400}
+  [data-tpl="regent"] .r-date{font-size:8.6pt;letter-spacing:.06em;text-transform:uppercase}
+  [data-tpl="regent"] .r-sub{font-size:9.2pt;color:#3f3f3f;font-style:italic}
+  [data-tpl="regent"] .r-tag{font-size:9pt;padding:0}
+  [data-tpl="regent"] .r-tag+.r-tag::before{content:"·";margin:0 1.6mm;color:#999}`
+},
 
-        // Load Photo
-        function loadPhoto(event) {
-            const img = document.getElementById('p_photo');
-            img.src = URL.createObjectURL(event.target.files[0]);
-        }
+/* 8 */
+{
+  id:'prism', name:'Prism', group:'Creative', wire:'rail', photo:true, accent:'#be123c',
+  desc:'Tinted side panel with a big monogram behind the photo, and section labels set as rounded chips.',
+  render(m){ return `<div class="doc">
+    <aside class="side">
+      <div class="mono">${esc(m.initials)}</div>
+      ${PH(m,'photo')}
+      <div class="who">
+        <div class="n1">${esc(m.displayName)}</div>
+        ${m.title?`<div class="n2">${esc(m.title)}</div>`:''}
+      </div>
+      ${B.contact(m)}
+      ${B.skills(m)}
+      ${B.langs(m)}
+      ${B.hobbies(m)}
+    </aside>
+    <main class="main">
+      ${m.tagline?`<div class="tg">${esc(m.tagline)}</div>`:''}
+      ${B.summary(m)}
+      ${B.experience(m)}
+      ${B.education(m)}
+      ${B.projects(m)}
+      ${B.certs(m)}
+      ${B.duties(m)}
+      ${B.personal(m)}
+      ${B.decl(m)}
+    </main>
+  </div>`; },
+  css:`[data-tpl="prism"] .doc{display:flex;min-height:297mm;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.7pt;color:#1d2229}
+  [data-tpl="prism"] .side{width:67mm;flex:0 0 67mm;position:relative;overflow:hidden;padding:13mm 8mm;background:color-mix(in srgb, var(--acc) 11%, #fff);border-right:.4mm solid color-mix(in srgb, var(--acc) 35%, #fff)}
+  [data-tpl="prism"] .mono{position:absolute;top:2mm;right:-2mm;font-size:66pt;font-weight:900;line-height:1;color:color-mix(in srgb, var(--acc) 16%, #fff);letter-spacing:-.04em}
+  [data-tpl="prism"] .side .ph{width:29mm;height:29mm;border-radius:50%;border:.9mm solid #fff;box-shadow:0 0 0 .5mm var(--acc);margin:0 0 5mm;position:relative}
+  [data-tpl="prism"] .who{position:relative;margin-bottom:6mm}
+  [data-tpl="prism"] .n1{font-size:16.5pt;font-weight:800;line-height:1.14;letter-spacing:-.01em}
+  [data-tpl="prism"] .n2{margin-top:1.4mm;font-size:8.8pt;font-weight:700;color:var(--acc);letter-spacing:.08em;text-transform:uppercase}
+  [data-tpl="prism"] .side .r-h{font-size:8pt;letter-spacing:.16em;color:var(--acc);margin-bottom:2.2mm}
+  [data-tpl="prism"] .side .r-sec{margin-bottom:5mm}
+  [data-tpl="prism"] .side .r-ci{display:block;margin-bottom:1.8mm;font-size:8.8pt;word-break:break-word}
+  [data-tpl="prism"] .side .r-k{display:block;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:#6b7480;margin-bottom:.2mm}
+  [data-tpl="prism"] .side .r-sk-t{font-size:8.8pt}
+  [data-tpl="prism"] .side .r-sk-l{font-size:8.6pt;color:#3b4450;line-height:1.45}
+  [data-tpl="prism"] .side .r-tag{background:#fff;border:.25mm solid color-mix(in srgb, var(--acc) 30%, #fff);border-radius:3mm;padding:.3mm 1.6mm;font-size:8pt}
+  [data-tpl="prism"] .main{flex:1;min-width:0;padding:13mm 12mm 12mm}
+  [data-tpl="prism"] .tg{font-size:9pt;color:#4d5763;margin-bottom:4mm}
+  [data-tpl="prism"] .r-h{display:inline-block;font-size:8.4pt;letter-spacing:.1em;background:color-mix(in srgb, var(--acc) 13%, #fff);color:var(--acc);border-radius:1mm;padding:1mm 2.4mm;margin-bottom:2.6mm}
+  [data-tpl="prism"] .r-sec{margin-bottom:5mm}
+  [data-tpl="prism"] .r-role{font-size:10.4pt}`
+},
 
-        // Dynamic Skill Category Management
-        function addSkillCategory(data = { title: '', skills: '' }) {
-            const container = document.getElementById('skills_categories_container');
-            const div = document.createElement('div');
-            div.className = 'dynamic-card';
-            div.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                    <label style="font-weight:700; color:#0d2040;">Skill Section Title</label>
-                    <button class="btn-remove" onclick="this.closest('.dynamic-card').remove(); updateResume();"><i class="fa-solid fa-trash"></i> Delete Category</button>
-                </div>
-                <div class="form-grid">
-                    <div class="form-group"><input type="text" class="skill_cat_title" value="${data.title}" placeholder="e.g., Key Skills, Technical Skills, Tools" oninput="updateResume()"></div>
-                    <div class="form-group full-width">
-                        <label>Skills (Comma Separated)</label>
-                        <textarea class="skill_cat_items" oninput="updateResume()" placeholder="Skill 1, Skill 2, Skill 3">${data.skills}</textarea>
-                    </div>
-                </div>
-            `;
-            container.appendChild(div);
-            updateResume();
-        }
+/* 9 */
+{
+  id:'nebula', name:'Nebula', group:'Futuristic', wire:'hero', photo:true, accent:'#7c3aed',
+  desc:'Futuristic letterhead: hairline grid, wide letter-spaced name, mono section tags and a photo cut into a hexagon.',
+  render(m){ return `<div class="doc">
+    <div class="frame"></div>
+    <header class="hd">
+      <div class="hleft">
+        <div class="kicker">curriculum vitae</div>
+        <h1>${esc(m.displayName)}</h1>
+        ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+        ${m.tagline?`<div class="tag">${esc(m.tagline)}</div>`:''}
+        <div class="ct">${[m.phone,m.email,m.address||m.city,m.linkedin].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+      </div>
+      ${m.photo?`<div class="hex">${PH(m)}</div>`:''}
+    </header>
+    <div class="body">
+      ${B.summary(m)}
+      ${B.experience(m)}
+      ${B.education(m)}
+      ${B.skills(m)}
+      ${B.projects(m)}
+      ${B.certs(m)}
+      ${B.langs(m)}
+      ${B.personal(m)}
+      ${B.decl(m)}
+    </div>
+  </div>`; },
+  css:`[data-tpl="nebula"] .doc{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.6pt;color:#12161d;padding:12mm 13mm 12mm;position:relative}
+  [data-tpl="nebula"] .frame{position:absolute;inset:7mm;border:.25mm solid #dfe4ec;pointer-events:none}
+  [data-tpl="nebula"] .frame::before,[data-tpl="nebula"] .frame::after{content:"";position:absolute;width:6mm;height:6mm;border:.5mm solid var(--acc)}
+  [data-tpl="nebula"] .frame::before{left:-.25mm;top:-.25mm;border-right:0;border-bottom:0}
+  [data-tpl="nebula"] .frame::after{right:-.25mm;bottom:-.25mm;border-left:0;border-top:0}
+  [data-tpl="nebula"] .hd{position:relative;display:flex;gap:8mm;justify-content:space-between;align-items:flex-start;padding:4mm 0 6mm;border-bottom:.3mm solid #12161d}
+  [data-tpl="nebula"] .hd::after{content:"";position:absolute;left:0;bottom:-.3mm;width:34mm;height:.9mm;background:var(--acc)}
+  [data-tpl="nebula"] .kicker{font-family:ui-monospace,"Courier New",monospace;font-size:7.4pt;letter-spacing:.34em;text-transform:uppercase;color:var(--acc);margin-bottom:2.6mm}
+  [data-tpl="nebula"] h1{margin:0;font-size:23pt;font-weight:800;line-height:1.06;letter-spacing:.1em;text-transform:uppercase}
+  [data-tpl="nebula"] .ttl{margin-top:2.4mm;font-size:10pt;letter-spacing:.2em;text-transform:uppercase;color:#39404a}
+  [data-tpl="nebula"] .tag{margin-top:1.6mm;font-size:8.8pt;color:#5b646f}
+  [data-tpl="nebula"] .ct{margin-top:3mm;display:flex;flex-wrap:wrap;gap:1.4mm 4mm;font-family:ui-monospace,"Courier New",monospace;font-size:8pt;color:#3c4550}
+  [data-tpl="nebula"] .hex{width:31mm;height:34mm;flex:0 0 auto;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:color-mix(in srgb, var(--acc) 14%, #fff);padding:.6mm}
+  [data-tpl="nebula"] .hex .ph{width:100%;height:100%;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+  [data-tpl="nebula"] .body{padding-top:6mm}
+  [data-tpl="nebula"] .r-h{font-family:ui-monospace,"Courier New",monospace;font-size:8pt;letter-spacing:.2em;color:var(--acc);margin-bottom:2.4mm;display:flex;align-items:center;gap:2.4mm}
+  [data-tpl="nebula"] .r-h::after{content:"";flex:1;height:.2mm;background:#dfe4ec}
+  [data-tpl="nebula"] .r-sec{margin-bottom:4.8mm}
+  [data-tpl="nebula"] .r-entry{border-left:.5mm solid #e4e9f0;padding-left:3.4mm}
+  [data-tpl="nebula"] .r-role{letter-spacing:.01em}
+  [data-tpl="nebula"] .r-tag{border:.25mm solid color-mix(in srgb, var(--acc) 40%, #fff);color:var(--acc);border-radius:1mm;padding:.3mm 1.6mm;font-size:8.2pt;font-family:ui-monospace,"Courier New",monospace}`
+},
 
-        // Dynamic Hobbies Management
-        function addHobby(data = { icon: 'fa-heart', name: '' }) {
-            const container = document.getElementById('hobbies_container');
-            const div = document.createElement('div');
-            div.className = 'dynamic-card';
-            div.style.padding = '10px';
-            div.innerHTML = `
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
-                    <label>Hobby</label>
-                    <button class="btn-remove" onclick="this.closest('.dynamic-card').remove(); updateResume();"><i class="fa-solid fa-trash"></i></button>
-                </div>
-                <div class="form-group" style="margin-bottom:5px;">
-                    <select class="hobby_icon" onchange="updateResume()">
-                        <option value="fa-cricket-bat-ball" ${data.icon==='fa-cricket-bat-ball'?'selected':''}>Cricket</option>
-                        <option value="fa-headphones" ${data.icon==='fa-headphones'?'selected':''}>Music</option>
-                        <option value="fa-plane" ${data.icon==='fa-plane'?'selected':''}>Travel</option>
-                        <option value="fa-book" ${data.icon==='fa-book'?'selected':''}>Reading</option>
-                        <option value="fa-camera" ${data.icon==='fa-camera'?'selected':''}>Photography</option>
-                        <option value="fa-gamepad" ${data.icon==='fa-gamepad'?'selected':''}>Gaming</option>
-                        <option value="fa-utensils" ${data.icon==='fa-utensils'?'selected':''}>Cooking</option>
-                        <option value="fa-heart" ${data.icon==='fa-heart'?'selected':''}>General / Other</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <input type="text" class="hobby_name" value="${data.name}" placeholder="Hobby Name" oninput="updateResume()">
-                </div>
-            `;
-            container.appendChild(div);
-            updateResume();
-        }
+/* 10 */
+{
+  id:'quantum', name:'Quantum', group:'Futuristic', wire:'two', photo:true, accent:'#0e7490',
+  desc:'Light HUD sheet: corner brackets, a hexagon photo, monospace micro-labels and hairline rules over a faint grid.',
+  render(m){ return `<div class="doc">
+    <div class="grid"></div>
+    <header class="hd">
+      <div class="hleft">
+        <div class="kicker">profile <span>/</span> 01</div>
+        <h1>${esc(m.displayName)}</h1>
+        ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+        ${m.tagline?`<div class="tag">${esc(m.tagline)}</div>`:''}
+      </div>
+      <div class="hright">
+        ${m.photo?`<div class="hex">${PH(m)}</div>`:''}
+        <div class="ct">${[m.phone,m.email,m.address||m.city,m.linkedin,m.website].filter(Boolean).map(x=>`<div>${esc(x)}</div>`).join('')}</div>
+      </div>
+    </header>
+    <div class="cols">
+      <main class="main">
+        ${B.summary(m)}
+        ${B.experience(m)}
+        ${B.projects(m)}
+        ${B.duties(m)}
+        ${B.decl(m)}
+      </main>
+      <aside class="side">
+        ${B.skills(m)}
+        ${B.education(m)}
+        ${B.certs(m)}
+        ${B.langs(m)}
+        ${B.hobbies(m)}
+        ${B.personal(m)}
+      </aside>
+    </div>
+  </div>`; },
+  css:`[data-tpl="quantum"] .doc{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.5pt;color:#141a21;padding:14mm 13mm;position:relative}
+  [data-tpl="quantum"] .grid{position:absolute;inset:8mm;pointer-events:none;background-image:linear-gradient(to right,#eef1f6 .2mm,transparent .2mm),linear-gradient(to bottom,#eef1f6 .2mm,transparent .2mm);background-size:9mm 9mm;opacity:.85}
+  [data-tpl="quantum"] .doc::before,[data-tpl="quantum"] .doc::after{content:"";position:absolute;width:9mm;height:9mm;border:.5mm solid var(--acc)}
+  [data-tpl="quantum"] .doc::before{left:6mm;top:6mm;border-right:0;border-bottom:0}
+  [data-tpl="quantum"] .doc::after{right:6mm;bottom:6mm;border-left:0;border-top:0}
+  [data-tpl="quantum"] .hd{position:relative;display:flex;justify-content:space-between;gap:7mm;padding-bottom:5mm;border-bottom:.35mm solid #141a21}
+  [data-tpl="quantum"] .kicker{font-family:ui-monospace,"Courier New",monospace;font-size:7.4pt;letter-spacing:.26em;text-transform:uppercase;color:var(--acc);margin-bottom:2.2mm}
+  [data-tpl="quantum"] .kicker span{opacity:.5}
+  [data-tpl="quantum"] h1{margin:0;font-size:21pt;font-weight:800;line-height:1.08;letter-spacing:-.01em}
+  [data-tpl="quantum"] .ttl{margin-top:1.8mm;font-size:9.6pt;font-weight:600;color:#39424d;letter-spacing:.04em}
+  [data-tpl="quantum"] .tag{margin-top:1.2mm;font-size:8.6pt;color:#5c6672}
+  [data-tpl="quantum"] .hright{text-align:right;flex:0 0 auto}
+  [data-tpl="quantum"] .hex{width:26mm;height:29mm;margin-left:auto;margin-bottom:3mm;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:color-mix(in srgb, var(--acc) 16%, #fff)}
+  [data-tpl="quantum"] .hex .ph{width:100%;height:100%;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+  [data-tpl="quantum"] .ct{font-family:ui-monospace,"Courier New",monospace;font-size:7.8pt;color:#414b57;line-height:1.75;word-break:break-word}
+  [data-tpl="quantum"] .cols{position:relative;display:grid;grid-template-columns:1.6fr 1fr;gap:8mm;padding-top:6mm;align-items:start}
+  [data-tpl="quantum"] .main{min-width:0}
+  [data-tpl="quantum"] .side{min-width:0;border-left:.2mm dashed #c9d2dd;padding-left:6mm}
+  [data-tpl="quantum"] .r-h{font-family:ui-monospace,"Courier New",monospace;font-size:7.8pt;letter-spacing:.2em;color:#141a21;margin-bottom:2.4mm;display:flex;align-items:center;gap:2mm}
+  [data-tpl="quantum"] .r-h::before{content:"";width:2mm;height:2mm;background:var(--acc);display:inline-block}
+  [data-tpl="quantum"] .r-sec{margin-bottom:4.8mm}
+  [data-tpl="quantum"] .r-date{font-family:ui-monospace,"Courier New",monospace;font-size:8pt;color:#4a5561}
+  [data-tpl="quantum"] .r-tag{border:.2mm solid #c9d2dd;border-radius:0;padding:.3mm 1.4mm;font-size:8pt;font-family:ui-monospace,"Courier New",monospace}`
+},
 
-        // Dynamic Experience Row
-        function addExperience(data = { duration: '', title: '', company: '', details: '' }) {
-            const container = document.getElementById('experience_container');
-            const div = document.createElement('div');
-            div.className = 'dynamic-card';
-            div.innerHTML = `
-                <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-                    <label style="font-weight:700;">Experience Record</label>
-                    <button class="btn-remove" onclick="this.closest('.dynamic-card').remove(); updateResume();"><i class="fa-solid fa-trash"></i> Remove</button>
-                </div>
-                <div class="form-grid">
-                    <div class="form-group"><label>Duration</label><input type="text" class="exp_duration" value="${data.duration}" oninput="updateResume()"></div>
-                    <div class="form-group"><label>Job Title</label><input type="text" class="exp_title" value="${data.title}" oninput="updateResume()"></div>
-                    <div class="form-group"><label>Company & Location</label><input type="text" class="exp_company" value="${data.company}" oninput="updateResume()"></div>
-                    <div class="form-group full-width"><label>Responsibilities (Har nayi line ek bullet point)</label><textarea class="exp_details" oninput="updateResume()">${data.details}</textarea></div>
-                </div>
-            `;
-            container.appendChild(div);
-            updateResume();
-        }
+/* 11 */
+{
+  id:'biodata', name:'Biodata', group:'Indian', wire:'single', photo:true, accent:'#b91c1c',
+  desc:'Indian job biodata: photo box at the top right, bordered personal-details table, declaration with signature line.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <div class="hl">
+        <h1>${esc(m.displayName)}</h1>
+        ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+        ${m.tagline?`<div class="tag">${esc(m.tagline)}</div>`:''}
+        <div class="ct">${[m.phone,m.email].filter(Boolean).map(x=>`<div>${esc(x)}</div>`).join('')}${m.address?`<div>${esc(m.address)}</div>`:''}</div>
+      </div>
+      ${m.photo?`<div class="pbox">${PH(m)}</div>`:''}
+    </header>
+    ${B.summary(m,'Career Objective')}
+    ${B.experience(m)}
+    ${B.education(m)}
+    ${B.skills(m)}
+    ${B.duties(m)}
+    ${B.certs(m)}
+    ${B.personal(m)}
+    ${B.langs(m)}
+    ${B.hobbies(m)}
+    ${B.decl(m)}
+  </div>`; },
+  css:`[data-tpl="biodata"] .doc{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.8pt;color:#15181c;padding:14mm 15mm 13mm}
+  [data-tpl="biodata"] .hd{display:flex;justify-content:space-between;gap:8mm;align-items:flex-start;border-bottom:.5mm double #15181c;padding-bottom:4mm;margin-bottom:5mm}
+  [data-tpl="biodata"] h1{margin:0;font-size:21pt;font-weight:800;letter-spacing:.02em;line-height:1.1;text-transform:uppercase}
+  [data-tpl="biodata"] .ttl{margin-top:1.6mm;font-size:10.6pt;font-weight:700;color:var(--acc)}
+  [data-tpl="biodata"] .tag{margin-top:1mm;font-size:9pt;color:#4b545e}
+  [data-tpl="biodata"] .ct{margin-top:2.4mm;font-size:9pt;line-height:1.55;color:#2b333c}
+  [data-tpl="biodata"] .pbox{width:28mm;height:33mm;flex:0 0 auto;border:.4mm solid #9aa4b0;padding:.6mm;background:#fff}
+  [data-tpl="biodata"] .pbox .ph{width:100%;height:100%}
+  [data-tpl="biodata"] .r-h{font-size:9pt;letter-spacing:.12em;color:var(--acc);border-bottom:.3mm solid color-mix(in srgb, var(--acc) 30%, #fff);padding-bottom:1mm;margin-bottom:2.4mm}
+  [data-tpl="biodata"] .r-sec{margin-bottom:4.6mm}
+  [data-tpl="biodata"] .r-pers{display:grid;grid-template-columns:1fr 1fr;gap:0;border:.25mm solid #c3cbd4;border-radius:1mm;overflow:hidden}
+  [data-tpl="biodata"] .r-prow{display:grid;grid-template-columns:31mm 1fr;border-bottom:.25mm solid #e2e7ec;min-width:0}
+  [data-tpl="biodata"] .r-prow:nth-child(2n+1){border-right:.25mm solid #e2e7ec}
+  [data-tpl="biodata"] .r-pk{background:#f4f6f8;padding:1.4mm 2mm;font-weight:600;font-size:8.6pt;color:#3a434d;border-right:.2mm solid #e2e7ec}
+  [data-tpl="biodata"] .r-pv{padding:1.4mm 2mm;font-size:8.6pt;min-width:0;overflow-wrap:anywhere}
+  [data-tpl="biodata"] .r-decl{margin-top:4mm;padding-top:3mm;border-top:.25mm solid #c3cbd4}
+  [data-tpl="biodata"] .r-sign{font-family:Georgia,serif;font-style:italic;font-size:12pt;min-width:44mm;border-top:.3mm solid #15181c;padding-top:1mm}
+  [data-tpl="biodata"] .r-tag{border:.25mm solid #c3cbd4;border-radius:1mm;padding:.3mm 1.6mm;font-size:8.6pt}`
+},
 
-        // Dynamic Education Row
-        function addEducation(data = { year: '', title: '', institute: '' }) {
-            const container = document.getElementById('education_container');
-            const div = document.createElement('div');
-            div.className = 'dynamic-card';
-            div.innerHTML = `
-                <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
-                    <label style="font-weight:700;">Education Record</label>
-                    <button class="btn-remove" onclick="this.closest('.dynamic-card').remove(); updateResume();"><i class="fa-solid fa-trash"></i> Remove</button>
-                </div>
-                <div class="form-grid">
-                    <div class="form-group"><label>Year</label><input type="text" class="edu_year" value="${data.year}" oninput="updateResume()"></div>
-                    <div class="form-group"><label>Degree / Qualification</label><input type="text" class="edu_title" value="${data.title}" oninput="updateResume()"></div>
-                    <div class="form-group"><label>School / College / Institute</label><input type="text" class="edu_institute" value="${data.institute}" oninput="updateResume()"></div>
-                </div>
-            `;
-            container.appendChild(div);
-            updateResume();
-        }
+/* 12 */
+{
+  id:'compact', name:'Compact', group:'Dense', wire:'two', photo:false, accent:'#334155',
+  desc:'Tight one-page layout: small type, narrow margins and a lower two-column band, for long careers that must fit one page.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <h1>${esc(m.displayName)}</h1>
+      <div class="right">
+        ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+        <div class="ct">${B.contactInline(m,'|')}</div>
+      </div>
+    </header>
+    ${B.summary(m)}
+    ${B.experience(m)}
+    <div class="cols">
+      <div class="c1">
+        ${B.education(m)}
+        ${B.certs(m)}
+        ${B.langs(m)}
+      </div>
+      <div class="c2">
+        ${B.skills(m)}
+        ${B.projects(m)}
+        ${B.duties(m)}
+        ${B.hobbies(m)}
+      </div>
+    </div>
+    ${B.decl(m)}
+  </div>`; },
+  css:`[data-tpl="compact"] .doc{font-family:Arial,Helvetica,"DejaVu Sans",sans-serif;font-size:9.1pt;line-height:1.34;color:#151a20;padding:11mm 12mm 10mm}
+  [data-tpl="compact"] .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;border-bottom:.5mm solid #151a20;padding-bottom:2.4mm;margin-bottom:3.4mm;flex-wrap:wrap}
+  [data-tpl="compact"] h1{margin:0;font-size:18pt;font-weight:800;letter-spacing:-.01em;line-height:1.06}
+  [data-tpl="compact"] .right{text-align:right}
+  [data-tpl="compact"] .ttl{font-size:9.6pt;font-weight:700;color:var(--acc)}
+  [data-tpl="compact"] .ct{margin-top:1.2mm;font-size:7.9pt;color:#3f4952;line-height:1.5}
+  [data-tpl="compact"] .r-h{font-size:8.2pt;letter-spacing:.1em;color:var(--acc);margin-bottom:1.6mm;padding-bottom:.6mm;border-bottom:.2mm solid #d5dbe2}
+  [data-tpl="compact"] .r-sec{margin-bottom:3.2mm}
+  [data-tpl="compact"] .r-entry{margin-bottom:2.2mm}
+  [data-tpl="compact"] .r-ul{margin-top:.6mm;padding-left:3.6mm}
+  [data-tpl="compact"] .r-ul li{margin-bottom:.4mm}
+  [data-tpl="compact"] .cols{display:grid;grid-template-columns:1fr 1fr;gap:7mm;align-items:start}
+  [data-tpl="compact"] .c1{min-width:0}
+  [data-tpl="compact"] .c2{min-width:0}
+  [data-tpl="compact"] .r-sk{display:grid;grid-template-columns:24mm 1fr;gap:2mm}
+  [data-tpl="compact"] .r-sk-t{font-size:8.4pt}
+  [data-tpl="compact"] .r-sk-l{font-size:8.4pt}
+  [data-tpl="compact"] .r-tag{font-size:8.2pt;padding:0}
+  [data-tpl="compact"] .r-tag+.r-tag::before{content:"·";margin:0 1.4mm;color:#8a939c}`
+},
 
-        // MAIN UPDATE FUNCTION
-        function updateResume() {
-            document.getElementById('p_name').innerText = document.getElementById('f_name').value;
-            document.getElementById('p_sig_name').innerText = document.getElementById('f_name').value;
-            document.getElementById('p_sig_sub').innerText = document.getElementById('f_name').value;
-            document.getElementById('p_title').innerText = document.getElementById('f_title').value;
-            document.getElementById('p_subtitle').innerText = document.getElementById('f_subtitle').value;
-            document.getElementById('p_summary').innerText = document.getElementById('f_summary').value;
+/* 13 */
+{
+  id:'campus', name:'Campus', group:'Fresher', wire:'grid', photo:false, accent:'#166534',
+  desc:'Built for students: education and projects come first, each block carries a colour edge, skills sit in a chip grid.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <div class="band"></div>
+      <div class="hl">
+        <h1>${esc(m.displayName)}</h1>
+        ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+        ${m.tagline?`<div class="tag">${esc(m.tagline)}</div>`:''}
+      </div>
+      <div class="ct">${[m.phone,m.email,m.address||m.city,m.linkedin].filter(Boolean).map(x=>`<div>${esc(x)}</div>`).join('')}</div>
+    </header>
+    ${B.summary(m,'Objective')}
+    ${withCls(B.education(m),'edge')}
+    ${withCls(B.projects(m),'cards')}
+    ${B.skills(m)}
+    ${withCls(B.experience(m),'edge')}
+    ${B.certs(m,'Training & Certificates')}
+    ${B.langs(m)}
+    ${B.hobbies(m)}
+    ${B.personal(m)}
+    ${B.decl(m)}
+  </div>`; },
+  css:`[data-tpl="campus"] .doc{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.7pt;color:#16201a;padding:12mm 13mm 12mm}
+  [data-tpl="campus"] .hd{position:relative;display:flex;justify-content:space-between;gap:7mm;align-items:flex-end;flex-wrap:wrap;padding:7mm 0 4mm;margin-bottom:5mm}
+  [data-tpl="campus"] .band{position:absolute;left:0;top:0;right:0;height:2.2mm;background:var(--acc);border-radius:1mm}
+  [data-tpl="campus"] h1{margin:0;font-size:21pt;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+  [data-tpl="campus"] .ttl{margin-top:1.4mm;font-size:10.2pt;font-weight:700;color:var(--acc)}
+  [data-tpl="campus"] .tag{margin-top:.8mm;font-size:8.8pt;color:#4c5a50}
+  [data-tpl="campus"] .ct{text-align:right;font-size:8.4pt;color:#3c4a40;line-height:1.55}
+  [data-tpl="campus"] .r-h{font-size:8.6pt;letter-spacing:.12em;color:var(--acc);margin-bottom:2.2mm}
+  [data-tpl="campus"] .r-sec{margin-bottom:4.4mm}
+  [data-tpl="campus"] .edge .r-entry{border-left:.7mm solid color-mix(in srgb, var(--acc) 45%, #fff);padding-left:3.2mm}
+  [data-tpl="campus"] .cards .r-entry{background:color-mix(in srgb, var(--acc) 7%, #fff);border-radius:1.4mm;padding:2.4mm 3mm}
+  [data-tpl="campus"] .r-sk{margin-bottom:1.8mm}
+  [data-tpl="campus"] .r-sk{display:grid;grid-template-columns:26mm 1fr;gap:2mm;margin-bottom:1.4mm}
+  [data-tpl="campus"] .r-sk-t{font-size:8.8pt}
+  [data-tpl="campus"] .r-sk-l{font-size:8.8pt;color:#2b3a30}
+  [data-tpl="campus"] .r-tag{background:color-mix(in srgb, var(--acc) 10%, #fff);color:#1d3a26;border-radius:3mm;padding:.4mm 1.8mm;font-size:8.4pt}`
+},
 
-            document.getElementById('p_phone').innerText = document.getElementById('f_phone').value;
-            document.getElementById('p_email').innerText = document.getElementById('f_email').value;
-            document.getElementById('p_address').innerText = document.getElementById('f_address').value;
+/* 14 */
+{
+  id:'orbit', name:'Orbit', group:'Sidebar', wire:'railR', photo:false, accent:'#0f766e',
+  desc:'Narrow rail on the right for contact, skills and personal details, so the left column keeps one clean reading line.',
+  render(m){ return `<div class="doc">
+    <main class="main">
+      <header class="hd">
+        <h1>${esc(m.displayName)}</h1>
+        ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+        ${m.tagline?`<div class="tag">${esc(m.tagline)}</div>`:''}
+      </header>
+      ${B.summary(m)}
+      ${B.experience(m)}
+      ${B.education(m)}
+      ${B.projects(m)}
+      ${B.duties(m)}
+      ${B.decl(m)}
+    </main>
+    <aside class="rail">
+      ${B.contact(m)}
+      ${B.skills(m)}
+      ${B.langs(m)}
+      ${B.hobbies(m)}
+      ${B.certs(m)}
+      ${B.personal(m)}
+    </aside>
+  </div>`; },
+  css:`[data-tpl="orbit"] .doc{display:flex;gap:0;min-height:297mm;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.8pt;color:#182029}
+  [data-tpl="orbit"] .main{flex:1;min-width:0;padding:13mm 8mm 13mm 13mm}
+  [data-tpl="orbit"] .rail{width:60mm;flex:0 0 60mm;padding:13mm 7mm 13mm 6mm;border-left:.25mm solid #dde3ea}
+  [data-tpl="orbit"] .hd{border-bottom:.6mm solid var(--acc);padding-bottom:3mm;margin-bottom:5mm}
+  [data-tpl="orbit"] h1{margin:0;font-size:22pt;font-weight:800;line-height:1.06;letter-spacing:-.015em}
+  [data-tpl="orbit"] .ttl{margin-top:1.6mm;font-size:10pt;font-weight:700;color:var(--acc);letter-spacing:.1em;text-transform:uppercase}
+  [data-tpl="orbit"] .tag{margin-top:1.2mm;font-size:8.8pt;color:#55616e}
+  [data-tpl="orbit"] .r-h{font-size:8.4pt;letter-spacing:.14em;color:#182029;margin-bottom:2.2mm}
+  [data-tpl="orbit"] .r-sec{margin-bottom:4.6mm}
+  [data-tpl="orbit"] .rail .r-h{color:var(--acc);border-bottom:.25mm solid #dde3ea;padding-bottom:1mm}
+  [data-tpl="orbit"] .rail .r-ci{display:block;font-size:8.6pt;margin-bottom:1.8mm;line-height:1.4;word-break:break-word}
+  [data-tpl="orbit"] .rail .r-k{display:block;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:#78838f;margin-bottom:.2mm}
+  [data-tpl="orbit"] .rail .r-sk-l{font-size:8.6pt;line-height:1.45}
+  [data-tpl="orbit"] .rail .r-sk-t{font-size:8.8pt}
+  [data-tpl="orbit"] .rail .r-tags{display:block}
+  [data-tpl="orbit"] .rail .r-tag{display:inline;font-size:8.6pt;padding:0}
+  [data-tpl="orbit"] .rail .r-tag+.r-tag::before{content:" · ";color:#9aa4ae}
+  [data-tpl="orbit"] .rail .r-pers{grid-template-columns:1fr}
+  [data-tpl="orbit"] .rail .r-pk{display:block;min-width:0;font-size:7pt;text-transform:uppercase;letter-spacing:.12em;color:#78838f}
+  [data-tpl="orbit"] .rail .r-pv{font-size:8.6pt}`
+},
 
-            document.getElementById('p_father').innerText = document.getElementById('f_father').value;
-            document.getElementById('p_mother').innerText = document.getElementById('f_mother').value;
-            document.getElementById('p_dob').innerText = document.getElementById('f_dob').value;
-            document.getElementById('p_gender').innerText = document.getElementById('f_gender').value;
-            document.getElementById('p_nationality').innerText = document.getElementById('f_nationality').value;
-            document.getElementById('p_marital').innerText = document.getElementById('f_marital').value;
+/* 15 */
+{
+  id:'scholar', name:'Scholar', group:'Academic', wire:'single', photo:false, accent:'#1f2937',
+  desc:'Academic CV in serif with numbered sections, centred name and room for publications and coursework.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <h1>${esc(m.displayName)}</h1>
+      ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+      <div class="ct">${B.contactInline(m,'·')}</div>
+    </header>
+    ${B.summary(m,'Research Profile')}
+    ${B.education(m,'Education')}
+    ${B.experience(m,'Research & Teaching Experience')}
+    ${B.projects(m,'Projects & Publications')}
+    ${B.skills(m,'Skills & Methods')}
+    ${B.certs(m,'Awards & Certificates')}
+    ${B.duties(m,'Responsibilities')}
+    ${B.langs(m,'Languages')}
+    ${B.decl(m)}
+  </div>`; },
+  css:`[data-tpl="scholar"] .doc{font-family:Georgia,"Times New Roman","DejaVu Serif",serif;font-size:10pt;line-height:1.48;color:#1a1a1a;padding:18mm 19mm 16mm;counter-reset:sec}
+  [data-tpl="scholar"] .hd{text-align:center;margin-bottom:7mm}
+  [data-tpl="scholar"] h1{margin:0;font-size:22pt;font-weight:400;letter-spacing:.06em;line-height:1.2}
+  [data-tpl="scholar"] .ttl{margin-top:1.6mm;font-size:10pt;font-style:italic;color:#444}
+  [data-tpl="scholar"] .ct{margin-top:2.4mm;font-size:8.4pt;color:#4a4a4a;line-height:1.6}
+  [data-tpl="scholar"] .r-sec{counter-increment:sec}
+  [data-tpl="scholar"] .r-h{font-size:9pt;letter-spacing:.16em;text-transform:uppercase;font-weight:700;border-bottom:.25mm solid #1a1a1a;padding-bottom:1mm;margin-bottom:2.4mm}
+  [data-tpl="scholar"] .r-h::before{content:counter(sec) ".  ";color:var(--acc)}
+  [data-tpl="scholar"] .r-sec{margin-bottom:4.8mm}
+  [data-tpl="scholar"] .r-role{font-weight:700;font-size:10.2pt}
+  [data-tpl="scholar"] .r-date{font-size:8.8pt;font-style:italic}
+  [data-tpl="scholar"] .r-tag{padding:0;font-size:9.4pt}
+  [data-tpl="scholar"] .r-tag+.r-tag::before{content:",";margin-right:1.4mm}`
+},
 
-            document.getElementById('p_place').innerText = document.getElementById('f_place').value;
-            document.getElementById('p_date').innerText = document.getElementById('f_date').value;
+/* 16 */
+{
+  id:'aurora', name:'Aurora', group:'Modern', wire:'hero', photo:true, accent:'#0e7490',
+  desc:'Soft gradient letterhead with a rounded photo, then a main column and a slim aside with pill tags.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <div class="hl">
+        <h1>${esc(m.displayName)}</h1>
+        ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+        ${m.tagline?`<div class="tag">${esc(m.tagline)}</div>`:''}
+        <div class="ct">${B.contactInline(m,'·')}</div>
+      </div>
+      ${m.photo?`<div class="pbox">${PH(m)}</div>`:''}
+    </header>
+    <div class="cols">
+      <main class="main">
+        ${B.summary(m)}
+        ${B.experience(m)}
+        ${B.projects(m)}
+        ${B.duties(m)}
+        ${B.decl(m)}
+      </main>
+      <aside class="side">
+        ${B.skills(m)}
+        ${B.education(m)}
+        ${B.certs(m)}
+        ${B.langs(m)}
+        ${B.hobbies(m)}
+        ${B.personal(m)}
+      </aside>
+    </div>
+  </div>`; },
+  css:`[data-tpl="aurora"] .doc{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.6pt;color:#17222b}
+  [data-tpl="aurora"] .hd{display:flex;justify-content:space-between;gap:8mm;align-items:center;padding:14mm 13mm 11mm;
+    background:linear-gradient(120deg,color-mix(in srgb, var(--acc) 20%, #fff),color-mix(in srgb, var(--acc) 5%, #fff) 65%,#fff)}
+  [data-tpl="aurora"] h1{margin:0;font-size:24pt;font-weight:800;line-height:1.06;letter-spacing:-.02em}
+  [data-tpl="aurora"] .ttl{margin-top:2mm;font-size:10.2pt;font-weight:700;color:var(--acc);letter-spacing:.06em;text-transform:uppercase}
+  [data-tpl="aurora"] .tag{margin-top:1.4mm;font-size:9pt;color:#4a5a67}
+  [data-tpl="aurora"] .ct{margin-top:3mm;font-size:8.6pt;color:#394a57;line-height:1.6;max-width:110mm}
+  [data-tpl="aurora"] .pbox{width:30mm;height:30mm;flex:0 0 auto;border-radius:4mm;overflow:hidden;border:.8mm solid #fff;box-shadow:0 1mm 3mm rgba(15,60,70,.18)}
+  [data-tpl="aurora"] .pbox .ph{width:100%;height:100%}
+  [data-tpl="aurora"] .cols{display:grid;grid-template-columns:1.65fr 1fr;gap:8mm;padding:8mm 13mm 13mm;align-items:start}
+  [data-tpl="aurora"] .main{min-width:0}
+  [data-tpl="aurora"] .side{min-width:0}
+  [data-tpl="aurora"] .r-h{font-size:8.6pt;letter-spacing:.14em;color:var(--acc);margin-bottom:2.2mm}
+  [data-tpl="aurora"] .r-sec{margin-bottom:4.6mm}
+  [data-tpl="aurora"] .r-tag{background:color-mix(in srgb, var(--acc) 11%, #fff);color:#123b46;border-radius:3mm;padding:.5mm 2mm;font-size:8.4pt}
+  [data-tpl="aurora"] .side .r-sec{padding-bottom:3mm;border-bottom:.2mm solid #e5ebf0}`
+},
 
-            // Render Dynamic Skill Categories
-            const skillsContainer = document.getElementById('p_skills_container');
-            skillsContainer.innerHTML = '';
-            document.querySelectorAll('#skills_categories_container .dynamic-card').forEach(card => {
-                const title = card.querySelector('.skill_cat_title').value.trim();
-                const itemsText = card.querySelector('.skill_cat_items').value;
-                const items = itemsText.split(',').filter(i => i.trim() !== '');
+/* 17 */
+{
+  id:'impact', name:'Impact', group:'Bold', wire:'single', photo:true, accent:'#be123c',
+  desc:'Magazine-style page: oversized name, numbered sections with big accent numerals, strong rules, small square photo.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <div class="hl">
+        <div class="kicker">${esc(m.title||'Resume')}</div>
+        <h1>${esc(m.displayName)}</h1>
+        ${m.tagline?`<div class="tag">${esc(m.tagline)}</div>`:''}
+      </div>
+      ${m.photo?`<div class="pbox">${PH(m)}</div>`:''}
+    </header>
+    <div class="ct">${B.contactInline(m,'/')}</div>
+    ${B.summary(m)}
+    ${B.experience(m)}
+    ${B.education(m)}
+    ${B.skills(m)}
+    ${B.projects(m)}
+    ${B.certs(m)}
+    ${B.langs(m)}
+    ${B.decl(m)}
+  </div>`; },
+  css:`[data-tpl="impact"] .doc{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.7pt;color:#111318;padding:13mm 14mm 12mm;counter-reset:sec}
+  [data-tpl="impact"] .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:7mm;border-bottom:1.4mm solid #111318;padding-bottom:4mm}
+  [data-tpl="impact"] .kicker{font-size:8.4pt;letter-spacing:.3em;text-transform:uppercase;color:var(--acc);font-weight:800;margin-bottom:2.4mm}
+  [data-tpl="impact"] h1{margin:0;font-size:33pt;line-height:.98;font-weight:900;letter-spacing:-.035em}
+  [data-tpl="impact"] .tag{margin-top:2.6mm;font-size:9.4pt;color:#4b5563;max-width:120mm}
+  [data-tpl="impact"] .pbox{width:24mm;height:24mm;flex:0 0 auto;border:.6mm solid #111318;overflow:hidden}
+  [data-tpl="impact"] .pbox .ph{width:100%;height:100%}
+  [data-tpl="impact"] .ct{margin:3mm 0 6mm;font-size:8.6pt;color:#374151;letter-spacing:.02em}
+  [data-tpl="impact"] .r-sec{counter-increment:sec;position:relative;padding-left:13mm;margin-bottom:5mm}
+  [data-tpl="impact"] .r-h{font-size:9.2pt;letter-spacing:.18em;text-transform:uppercase;font-weight:800;margin-bottom:2.2mm;border-bottom:.3mm solid #d7dbe0;padding-bottom:1mm}
+  [data-tpl="impact"] .r-h::before{content:counter(sec,decimal-leading-zero);position:absolute;left:0;top:-.8mm;font-size:13pt;font-weight:900;color:var(--acc);letter-spacing:-.02em;opacity:.85}
+  [data-tpl="impact"] .r-role{font-size:10.6pt}
+  [data-tpl="impact"] .r-tag{border:.3mm solid #111318;border-radius:0;padding:.4mm 1.6mm;font-size:8.2pt;text-transform:uppercase;letter-spacing:.06em}`
+},
 
-                if (title !== '' || items.length > 0) {
-                    let listHtml = items.map(item => `<li>${item.trim()}</li>`).join('');
-                    skillsContainer.innerHTML += `
-                        <div class="sidebar-section">
-                            <div class="sidebar-title">${title || 'Skills'}</div>
-                            <ul class="sidebar-list">${listHtml}</ul>
-                        </div>
-                    `;
-                }
-            });
+/* 18 */
+{
+  id:'modular', name:'Modular', group:'Grid', wire:'grid', photo:false, accent:'#1d4ed8',
+  desc:'Every section sits in its own bordered box on a two-column grid, like a set of index cards.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <div class="hl">
+        <h1>${esc(m.displayName)}</h1>
+        ${m.title?`<div class="ttl">${esc(m.title)}</div>`:''}
+      </div>
+      <div class="ct">${[m.phone,m.email,m.address||m.city,m.linkedin,m.website].filter(Boolean).map(x=>`<div>${esc(x)}</div>`).join('')}</div>
+    </header>
+    <div class="grid">
+      ${withCls(B.summary(m),'wide')}
+      ${withCls(B.experience(m),'wide')}
+      ${B.education(m)}
+      ${B.skills(m)}
+      ${B.projects(m)}
+      ${B.certs(m)}
+      ${B.langs(m)}
+      ${B.hobbies(m)}
+      ${withCls(B.duties(m),'wide')}
+      ${withCls(B.personal(m),'wide')}
+      ${withCls(B.decl(m),'wide')}
+    </div>
+  </div>`; },
+  css:`[data-tpl="modular"] .doc{font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.4pt;color:#141a22;padding:12mm 12mm 12mm}
+  [data-tpl="modular"] .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm;flex-wrap:wrap;
+    background:color-mix(in srgb, var(--acc) 9%, #fff);border:.3mm solid color-mix(in srgb, var(--acc) 30%, #fff);border-radius:2mm;padding:5mm 6mm;margin-bottom:4mm}
+  [data-tpl="modular"] h1{margin:0;font-size:21pt;font-weight:800;line-height:1.08;letter-spacing:-.015em}
+  [data-tpl="modular"] .ttl{margin-top:1.4mm;font-size:9.6pt;font-weight:700;color:var(--acc);letter-spacing:.06em;text-transform:uppercase}
+  [data-tpl="modular"] .ct{text-align:right;font-size:8.4pt;color:#3d4956;line-height:1.55}
+  [data-tpl="modular"] .grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm;align-items:start}
+  [data-tpl="modular"] .r-sec{border:.25mm solid #d6dde6;border-radius:1.6mm;padding:3.2mm 3.6mm;margin:0;background:#fff}
+  [data-tpl="modular"] .r-sec.wide{grid-column:1/-1}
+  [data-tpl="modular"] .r-h{font-size:8.2pt;letter-spacing:.14em;color:var(--acc);margin-bottom:2mm;padding-bottom:1mm;border-bottom:.2mm solid #e2e8f0}
+  [data-tpl="modular"] .r-entry{margin-bottom:2.4mm}
+  [data-tpl="modular"] .r-entry:last-child{margin-bottom:0}
+  [data-tpl="modular"] .r-tag{background:#f1f4f9;border-radius:1mm;padding:.3mm 1.6mm;font-size:8.2pt}
+  [data-tpl="modular"] .r-pers{grid-template-columns:1fr 1fr}
+  [data-tpl="modular"] .r-pk{min-width:24mm}`
+},
 
-            // Render Languages
-            const langVal = document.getElementById('f_languages').value.split(',').filter(i => i.trim() !== '');
-            document.getElementById('p_languages').innerHTML = langVal.map(l => `<li>${l.trim()}</li>`).join('');
+/* 19 */
+{
+  id:'aspect', name:'Aspect', group:'Sidebar', wire:'rail', photo:true, accent:'#b45309',
+  desc:'Warm tinted rail on the left with square-bulleted skills and dotted separators; a calm single reading column beside it.',
+  render(m){ return `<div class="doc">
+    <aside class="rail">
+      ${PH(m,'photo')}
+      <div class="who">
+        <div class="n1">${esc(m.displayName)}</div>
+        ${m.title?`<div class="n2">${esc(m.title)}</div>`:''}
+      </div>
+      ${B.contact(m)}
+      ${B.skills(m)}
+      ${B.langs(m)}
+      ${B.hobbies(m)}
+      ${B.personal(m)}
+    </aside>
+    <main class="main">
+      ${m.tagline?`<div class="tg">${esc(m.tagline)}</div>`:''}
+      ${B.summary(m)}
+      ${B.experience(m)}
+      ${B.education(m)}
+      ${B.projects(m)}
+      ${B.certs(m)}
+      ${B.duties(m)}
+      ${B.decl(m)}
+    </main>
+  </div>`; },
+  css:`[data-tpl="aspect"] .doc{display:flex;min-height:297mm;font-family:"Segoe UI",Roboto,Arial,sans-serif;font-size:9.7pt;color:#1e1a16}
+  [data-tpl="aspect"] .rail{width:62mm;flex:0 0 62mm;padding:13mm 8mm;background:color-mix(in srgb, var(--acc) 9%, #fff);border-right:.25mm solid color-mix(in srgb, var(--acc) 22%, #fff)}
+  [data-tpl="aspect"] .rail .ph{width:30mm;height:30mm;object-fit:cover;border:.5mm solid color-mix(in srgb, var(--acc) 45%, #fff);margin-bottom:5mm;border-radius:1mm}
+  [data-tpl="aspect"] .who{margin-bottom:6mm;padding-bottom:4mm;border-bottom:.25mm dashed color-mix(in srgb, var(--acc) 35%, #fff)}
+  [data-tpl="aspect"] .n1{font-size:17pt;font-weight:800;line-height:1.12;letter-spacing:-.015em}
+  [data-tpl="aspect"] .n2{margin-top:1.4mm;font-size:8.8pt;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);font-weight:700}
+  [data-tpl="aspect"] .rail .r-h{font-size:8pt;letter-spacing:.16em;color:var(--acc);margin-bottom:2.2mm}
+  [data-tpl="aspect"] .rail .r-sec{margin-bottom:5mm;padding-bottom:4mm;border-bottom:.2mm dashed color-mix(in srgb, var(--acc) 22%, #fff)}
+  [data-tpl="aspect"] .rail .r-sec:last-child{border-bottom:0}
+  [data-tpl="aspect"] .rail .r-ci{display:block;font-size:8.8pt;margin-bottom:1.8mm;word-break:break-word}
+  [data-tpl="aspect"] .rail .r-k{display:block;font-size:7pt;letter-spacing:.14em;text-transform:uppercase;color:#8a7660;margin-bottom:.2mm}
+  [data-tpl="aspect"] .rail .r-sk-l{font-size:8.6pt;line-height:1.5}
+  [data-tpl="aspect"] .rail .r-sk-t{font-size:8.8pt;color:#5c4a34}
+  [data-tpl="aspect"] .rail .r-tag{padding:0;font-size:8.6pt}
+  [data-tpl="aspect"] .rail .r-tag+.r-tag::before{content:"•";margin:0 1.4mm;color:var(--acc)}
+  [data-tpl="aspect"] .rail .r-pers{grid-template-columns:1fr}
+  [data-tpl="aspect"] .rail .r-pk{display:block;min-width:0;font-size:7pt;text-transform:uppercase;letter-spacing:.12em;color:#8a7660}
+  [data-tpl="aspect"] .rail .r-pv{font-size:8.6pt}
+  [data-tpl="aspect"] .main{flex:1;min-width:0;padding:13mm 12mm}
+  [data-tpl="aspect"] .tg{font-size:9pt;color:#6b5a44;margin-bottom:4mm}
+  [data-tpl="aspect"] .r-h{font-size:8.8pt;letter-spacing:.14em;color:#1e1a16;margin-bottom:2.4mm;display:flex;align-items:center;gap:2.4mm}
+  [data-tpl="aspect"] .r-h::after{content:"";flex:1;height:.2mm;background:color-mix(in srgb, var(--acc) 30%, #fff)}
+  [data-tpl="aspect"] .r-sec{margin-bottom:4.8mm}
+  [data-tpl="aspect"] .r-role{font-size:10.4pt}`
+},
 
-            // Render Hobbies
-            const hobbiesContainer = document.getElementById('p_hobbies');
-            hobbiesContainer.innerHTML = '';
-            let hobbyCount = 0;
-            document.querySelectorAll('#hobbies_container .dynamic-card').forEach(card => {
-                const icon = card.querySelector('.hobby_icon').value;
-                const name = card.querySelector('.hobby_name').value.trim();
-                if (name) {
-                    hobbyCount++;
-                    hobbiesContainer.innerHTML += `
-                        <div class="hobby-box">
-                            <i class="fa-solid ${icon}"></i>
-                            <span>${name}</span>
-                        </div>
-                    `;
-                }
-            });
-            document.getElementById('p_hobbies_section').style.display = hobbyCount > 0 ? 'block' : 'none';
+/* 20 */
+{
+  id:'terminal', name:'Terminal', group:'Retro tech', wire:'mono', photo:false, accent:'#166534',
+  desc:'Retro-tech sheet: monospace type, bracketed headings, dashed boxes and ">" bullets, like a printed console.',
+  render(m){ return `<div class="doc">
+    <header class="hd">
+      <div class="ln">${esc(m.displayName)}</div>
+      <div class="sub">${esc(m.title||'')}${m.title&&m.tagline?'  ::  ':''}${esc(m.tagline||'')}</div>
+      <div class="ct">${[m.phone,m.email,m.address||m.city,m.linkedin].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+    </header>
+    ${B.summary(m,'about')}
+    ${withCls(B.experience(m),'term')}
+    ${B.education(m)}
+    ${B.skills(m)}
+    ${B.projects(m)}
+    ${B.certs(m)}
+    ${B.langs(m)}
+    ${B.hobbies(m)}
+    ${B.decl(m)}
+  </div>`; },
+  css:`[data-tpl="terminal"] .doc{font-family:ui-monospace,"Courier New","DejaVu Sans Mono",monospace;font-size:9.2pt;line-height:1.45;color:#12180f;padding:13mm 14mm 12mm}
+  [data-tpl="terminal"] .hd{border:.35mm dashed #12180f;padding:4mm 4.5mm;margin-bottom:5mm;position:relative}
+  [data-tpl="terminal"] .hd::before{content:"$ whoami";position:absolute;top:-2.1mm;left:3mm;background:#fff;padding:0 1.6mm;font-size:7.6pt;color:var(--acc)}
+  [data-tpl="terminal"] .ln{font-size:20pt;font-weight:700;letter-spacing:.02em;line-height:1.1}
+  [data-tpl="terminal"] .sub{margin-top:1.6mm;font-size:9pt;color:#3a4a38}
+  [data-tpl="terminal"] .ct{margin-top:2.4mm;display:flex;flex-wrap:wrap;gap:1mm 4mm;font-size:8pt;color:#2b3a29}
+  [data-tpl="terminal"] .r-h{font-size:8.6pt;letter-spacing:.08em;color:var(--acc);margin-bottom:1.8mm}
+  [data-tpl="terminal"] .r-h::before{content:"[ "}
+  [data-tpl="terminal"] .r-h::after{content:" ]"}
+  [data-tpl="terminal"] .r-sec{margin-bottom:4mm;padding-left:0}
+  [data-tpl="terminal"] .r-ul{list-style:none;padding-left:0}
+  [data-tpl="terminal"] .r-ul li{position:relative;padding-left:4mm}
+  [data-tpl="terminal"] .r-ul li::before{content:">";position:absolute;left:0;color:var(--acc);font-weight:700}
+  [data-tpl="terminal"] .term .r-role::before{content:"* ";color:var(--acc)}
+  [data-tpl="terminal"] .r-date{font-size:8.2pt;color:#4a5a47}
+  [data-tpl="terminal"] .r-sub{font-size:8.8pt;color:#3a4a38}
+  [data-tpl="terminal"] .r-sk-t{font-size:8.8pt}
+  [data-tpl="terminal"] .r-sk-t::before{content:"";}
+  [data-tpl="terminal"] .r-tag{border:.25mm dashed #9db09a;padding:.2mm 1.4mm;font-size:8pt}
+  [data-tpl="terminal"] .r-decl-t{font-size:8.8pt}`
+}
 
-            // Render Work Experiences
-            const expContainer = document.getElementById('p_experiences');
-            expContainer.innerHTML = '';
-            document.querySelectorAll('#experience_container .dynamic-card').forEach(card => {
-                const duration = card.querySelector('.exp_duration').value.replace(/\n/g, '<br>');
-                const title = card.querySelector('.exp_title').value;
-                const company = card.querySelector('.exp_company').value;
-                const details = card.querySelector('.exp_details').value.split('\n').filter(p => p.trim() !== '');
+];
 
-                let listHtml = details.map(d => `<li>${d}</li>`).join('');
+/* ============================================================
+   BASE PAGE STYLES (shared by all templates)
+   ============================================================ */
+const BASE_CSS = `
+.page{overflow-wrap:break-word;word-break:normal}
+.page .doc{position:relative;min-height:297mm}
+.page .doc *{box-sizing:border-box}
+.page .r-sec{margin:0 0 4.2mm}
+.page .r-h{margin:0 0 2mm;font-size:9.2pt;letter-spacing:.08em;text-transform:uppercase;break-after:avoid;page-break-after:avoid}
+.page .r-sum{margin:0}
+.page .r-entry{margin:0 0 2.8mm;break-inside:avoid;page-break-inside:avoid}
+.page .r-top{display:flex;justify-content:space-between;align-items:baseline;gap:4mm}
+.page .r-role{font-weight:700}
+.page .r-date{white-space:nowrap;font-size:.92em;opacity:.85}
+.page .r-sub{margin-top:.3mm;font-size:.96em}
+.page .r-dot{opacity:.45}
+.page .r-ul{margin:.8mm 0 0;padding-left:4mm}
+.page .r-ul li{margin:0 0 .7mm}
+.page .r-plain{list-style:none;padding-left:0}
+.page .r-sk{margin:0 0 1.6mm}
+.page .r-sk-t{font-weight:700;margin-bottom:.3mm}
+.page .r-sk-l{line-height:1.45}
+.page .r-tags{display:flex;flex-wrap:wrap;gap:1.4mm;align-items:center}
+.page .r-contact{display:grid;gap:1.2mm}
+.page .r-ci{display:flex;gap:2mm;align-items:baseline}
+.page .r-k{font-weight:700;min-width:15mm;flex:0 0 auto}
+.page .r-v{min-width:0}
+.page .r-pers{display:grid;grid-template-columns:1fr 1fr;gap:.8mm 5mm}
+.page .r-prow{display:flex;gap:2mm;min-width:0}
+.page .r-pk{opacity:.72;min-width:26mm;flex:0 0 auto}
+.page .r-decl-t{margin:0}
+.page .r-decl{display:flex;justify-content:space-between;align-items:flex-end;gap:8mm;margin-top:3mm}
+.page .r-decl-l{font-size:.94em;line-height:1.5}
+.page .r-decl-r{text-align:center}
+.page .r-sign{font-weight:700;border-top:.3mm solid currentColor;padding-top:1mm;min-width:40mm}
+.page .r-sign-l{font-size:.82em;opacity:.7;margin-top:.4mm}
+.page .r-sep{margin:0 1.6mm;opacity:.5}
+.page .ph{display:block;object-fit:cover}
+.page h1,.page h2,.page p,.page ul,.page figure{margin-top:0}
+`;
 
-                expContainer.innerHTML += `
-                    <div class="timeline-item">
-                        <div class="timeline-date">${duration}</div>
-                        <div class="timeline-details">
-                            <div class="job-title">${title}</div>
-                            <div class="company-name">${company}</div>
-                            <ul class="details-list">${listHtml}</ul>
-                        </div>
-                    </div>
-                `;
-            });
+/* ============================================================
+   RENDER PIPELINE  (picker + preview + print all read TEMPLATES)
+   ============================================================ */
+const pageEl = document.getElementById('page');
+const styleEl = document.createElement('style');
+styleEl.textContent = BASE_CSS + TEMPLATES.map(t=>t.css).join('\n');
+document.head.appendChild(styleEl);
 
-            // Render Duties
-            const dutiesList = document.getElementById('f_duties').value.split('\n').filter(d => d.trim() !== '');
-            document.getElementById('p_duties').innerHTML = dutiesList.map(d => `<li>${d}</li>`).join('');
-            document.getElementById('p_duties_section').style.display = dutiesList.length > 0 ? 'block' : 'none';
+const tplById = id => TEMPLATES.find(t=>t.id===id) || TEMPLATES[0];
 
-            // Render Education
-            const eduContainer = document.getElementById('p_educations');
-            eduContainer.innerHTML = '';
-            document.querySelectorAll('#education_container .dynamic-card').forEach(card => {
-                const year = card.querySelector('.edu_year').value.replace(/\n/g, '<br>');
-                const title = card.querySelector('.edu_title').value;
-                const institute = card.querySelector('.edu_institute').value.replace(/\n/g, '<br>');
+let zoom = 0;
+let renderTimer = null, saveTimer = null;
 
-                eduContainer.innerHTML += `
-                    <div class="timeline-item">
-                        <div class="timeline-date">${year}</div>
-                        <div class="timeline-details">
-                            <div class="job-title">${title}</div>
-                            <div class="company-name">${institute}</div>
-                        </div>
-                    </div>
-                `;
-            });
-        }
+function render(){
+  const t = tplById(state.tpl);
+  pageEl.dataset.tpl = t.id;
+  pageEl.style.setProperty('--acc', state.accent || t.accent);
+  pageEl.innerHTML = t.render(model());
+  autoFit();
+  fit();
+  syncRail();
+}
 
-        // EXPORT DATA TO JSON FILE (BACKUP)
-        function exportJSON() {
-            const data = {
-                basicInfo: {
-                    name: document.getElementById('f_name').value,
-                    title: document.getElementById('f_title').value,
-                    subtitle: document.getElementById('f_subtitle').value,
-                    summary: document.getElementById('f_summary').value,
-                    phone: document.getElementById('f_phone').value,
-                    email: document.getElementById('f_email').value,
-                    address: document.getElementById('f_address').value,
-                    father: document.getElementById('f_father').value,
-                    mother: document.getElementById('f_mother').value,
-                    dob: document.getElementById('f_dob').value,
-                    gender: document.getElementById('f_gender').value,
-                    nationality: document.getElementById('f_nationality').value,
-                    marital: document.getElementById('f_marital').value,
-                    languages: document.getElementById('f_languages').value,
-                    duties: document.getElementById('f_duties').value,
-                    place: document.getElementById('f_place').value,
-                    date: document.getElementById('f_date').value
-                },
-                skillCategories: [],
-                hobbies: [],
-                experiences: [],
-                educations: []
-            };
+/* One page, cleanly: if the sheet runs a little over A4, ease it down (never
+   below 85%) so nothing spills onto a nearly empty second page. Longer
+   resumes still flow to page 2. */
+function autoFit(){
+  const doc = pageEl.querySelector('.doc');
+  if(!doc) return;
+  const wrap = document.getElementById('stagewrap');
+  const hidden = getComputedStyle(wrap).display === 'none';
+  if(hidden) wrap.style.display = 'flex';   /* measure a laid-out page, not a display:none one */
+  const pxPerMm = 96 / 25.4;
+  const TARGET = 289;
+  let z = 1, h = 0;
+  for(let i = 0; i < 4; i++){
+    doc.style.zoom = z === 1 ? '' : z;
+    h = (doc.offsetHeight / pxPerMm) * z;   /* offsetHeight ignores zoom, so scale it */
+    if(h <= TARGET) break;
+    z = Math.max(0.78, z * (TARGET / h));
+  }
+  doc.style.zoom = z === 1 ? '' : z;
+  pageEl.dataset.zoom = z.toFixed(3);
+  const note = document.getElementById('fitNote');
+  if(note) note.textContent = z < 0.995 ? 'auto-fit ' + Math.round(z * 100) + '%' : '';
+  if(hidden) wrap.style.display = '';
+}
+function scheduleRender(){ clearTimeout(renderTimer); renderTimer = setTimeout(render, 90); }
+function scheduleSave(){ clearTimeout(saveTimer); saveTimer = setTimeout(save, 450); }
 
-            // Gather Skills
-            document.querySelectorAll('#skills_categories_container .dynamic-card').forEach(card => {
-                data.skillCategories.push({
-                    title: card.querySelector('.skill_cat_title').value,
-                    skills: card.querySelector('.skill_cat_items').value
-                });
-            });
+function fit(){
+  const wrap = document.getElementById('stagewrap');
+  const box = document.getElementById('stagebox');
+  const inner = document.getElementById('stageinner');
+  if(!box || !inner) return;
+  const s = currentScale();
+  box.style.width = (793.7 * s) + 'px';
+  box.style.height = (pageEl.offsetHeight * s) + 'px';
+  inner.style.transform = 'scale(' + s + ')';
+  document.getElementById('zoomFit').textContent = Math.round(s*100) + '%';
+}
 
-            // Gather Hobbies
-            document.querySelectorAll('#hobbies_container .dynamic-card').forEach(card => {
-                data.hobbies.push({
-                    icon: card.querySelector('.hobby_icon').value,
-                    name: card.querySelector('.hobby_name').value
-                });
-            });
+function buildRail(){
+  const L = T[state.lang];
+  document.getElementById('rail').innerHTML = TEMPLATES.map(t=>
+    `<button class="chip" data-tpl="${t.id}" title="${esc(t.desc)}">
+      <span class="wfr">${wire(t.wire, t.accent)}</span>
+      <span class="cn">${esc(t.name)}</span>
+    </button>`).join('');
+  document.getElementById('railCount').textContent = TEMPLATES.length + ' ' + L.designs;
+  syncRail();
+}
+function syncRail(){
+  document.querySelectorAll('.chip').forEach(c=> c.classList.toggle('on', c.dataset.tpl === state.tpl));
+  document.querySelectorAll('.tcard').forEach(c=> c.classList.toggle('on', c.dataset.tpl === state.tpl));
+  const t = tplById(state.tpl);
+  document.getElementById('railNow').textContent = t.name;
+}
 
-            // Gather Experiences
-            document.querySelectorAll('#experience_container .dynamic-card').forEach(card => {
-                data.experiences.push({
-                    duration: card.querySelector('.exp_duration').value,
-                    title: card.querySelector('.exp_title').value,
-                    company: card.querySelector('.exp_company').value,
-                    details: card.querySelector('.exp_details').value
-                });
-            });
+function chooseTemplate(id){
+  state.tpl = id;
+  render(); save();
+  if(window.matchMedia('(max-width:980px)').matches) setView('preview');
+  closeSheet();
+}
 
-            // Gather Educations
-            document.querySelectorAll('#education_container .dynamic-card').forEach(card => {
-                data.educations.push({
-                    year: card.querySelector('.edu_year').value,
-                    title: card.querySelector('.edu_title').value,
-                    institute: card.querySelector('.edu_institute').value
-                });
-            });
+document.getElementById('rail').addEventListener('click', e=>{
+  const chip = e.target.closest('.chip');
+  if(chip) chooseTemplate(chip.dataset.tpl);
+});
 
-            const jsonStr = JSON.stringify(data, null, 2);
-            const blob = new Blob([jsonStr], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `Resume_Backup_${document.getElementById('f_name').value.replace(/\s+/g, '_')}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-        }
+/* ---------------- template sheet (phone) ---------------- */
+function buildSheet(){
+  const L = T[state.lang];
+  const el = document.getElementById('tplSheet');
+  el.innerHTML = `<header>
+      <b style="font-size:14px">${esc(L.templates)}</b>
+      <span style="font-size:11.5px;color:var(--mut)">${TEMPLATES.length} ${esc(L.designs)}</span>
+      <div class="spacer"></div>
+      <button class="btn sm" id="sheetClose">✕</button>
+    </header>
+    <div class="list">${TEMPLATES.map(t=>`
+      <button class="tcard" data-tpl="${t.id}">
+        <span class="wfr">${wire(t.wire, t.accent)}</span>
+        <span><b>${esc(t.name)}</b><span>${esc(t.desc)}</span></span>
+      </button>`).join('')}</div>`;
+  el.querySelector('#sheetClose').onclick = closeSheet;
+  el.querySelectorAll('.tcard').forEach(b=> b.onclick = ()=> chooseTemplate(b.dataset.tpl));
+  syncRail();
+}
+function openSheet(){ buildSheet(); document.getElementById('tplSheet').classList.add('on'); }
+function closeSheet(){ document.getElementById('tplSheet').classList.remove('on'); }
 
-        // IMPORT DATA FROM JSON FILE (RESTORE)
-        function importJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+/* ---------------- view switching ---------------- */
+function setView(v){
+  document.body.dataset.view = v;
+  document.querySelectorAll('.bottombar .tab').forEach(t=> t.classList.toggle('on', t.dataset.view === v));
+  if(v === 'preview') requestAnimationFrame(fit);
+}
+document.getElementById('bottombar').addEventListener('click', e=>{
+  const tab = e.target.closest('.tab');
+  if(!tab) return;
+  if(tab.dataset.view === 'tpl'){ openSheet(); return; }
+  setView(tab.dataset.view);
+});
 
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    
-                    if (data.basicInfo) {
-                        document.getElementById('f_name').value = data.basicInfo.name || '';
-                        document.getElementById('f_title').value = data.basicInfo.title || '';
-                        document.getElementById('f_subtitle').value = data.basicInfo.subtitle || '';
-                        document.getElementById('f_summary').value = data.basicInfo.summary || '';
-                        document.getElementById('f_phone').value = data.basicInfo.phone || '';
-                        document.getElementById('f_email').value = data.basicInfo.email || '';
-                        document.getElementById('f_address').value = data.basicInfo.address || '';
-                        document.getElementById('f_father').value = data.basicInfo.father || '';
-                        document.getElementById('f_mother').value = data.basicInfo.mother || '';
-                        document.getElementById('f_dob').value = data.basicInfo.dob || '';
-                        document.getElementById('f_gender').value = data.basicInfo.gender || '';
-                        document.getElementById('f_nationality').value = data.basicInfo.nationality || '';
-                        document.getElementById('f_marital').value = data.basicInfo.marital || '';
-                        document.getElementById('f_languages').value = data.basicInfo.languages || '';
-                        document.getElementById('f_duties').value = data.basicInfo.duties || '';
-                        document.getElementById('f_place').value = data.basicInfo.place || '';
-                        document.getElementById('f_date').value = data.basicInfo.date || '';
-                    }
+/* ---------------- print / pdf ---------------- */
+function doPrint(){
+  render();
+  const old = document.title;
+  const name = (state.name||'resume').trim();
+  document.title = name ? name + ' - Resume' : 'Resume';
+  setTimeout(()=>{ window.print(); setTimeout(()=>{ document.title = old; }, 800); }, 80);
+}
+window.addEventListener('beforeprint', ()=> { render(); });
+document.getElementById('btnPrint').addEventListener('click', doPrint);
+window.addEventListener('keydown', e=>{
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='p'){ /* browser print is fine */ }
+  if(e.key === 'Escape') closeSheet();
+});
 
-                    // Reset and Populate Containers
-                    document.getElementById('skills_categories_container').innerHTML = '';
-                    if (data.skillCategories) data.skillCategories.forEach(cat => addSkillCategory(cat));
+/* ---------------- zoom ---------------- */
+function currentScale(){
+  const wrap = document.getElementById('stagewrap');
+  const avail = Math.max(240, wrap.clientWidth - 32);
+  return zoom || Math.min(1, avail / 793.7);
+}
+document.querySelector('.zoomctl').addEventListener('click', e=>{
+  const b = e.target.closest('[data-zoom]');
+  if(!b) return;
+  const v = b.dataset.zoom;
+  if(v === 'fit') zoom = 0;
+  else zoom = Math.min(1.8, Math.max(0.3, currentScale() + (v === '1' ? 0.15 : -0.15)));
+  fit();
+});
 
-                    document.getElementById('hobbies_container').innerHTML = '';
-                    if (data.hobbies) data.hobbies.forEach(hob => addHobby(hob));
+/* ---------------- misc UI ---------------- */
+document.getElementById('btnLang').addEventListener('click', ()=>{
+  state.lang = state.lang === 'hi' ? 'en' : 'hi';
+  applyI18n(); buildPanel(); save();
+});
+document.getElementById('btnFresh').addEventListener('click', ()=>{
+  const L = T[state.lang];
+  if(confirm(L.confirmFresh)){
+    const lang = state.lang, tpl = state.tpl, acc = state.accent;
+    state = Object.assign({lang, tpl, accent:acc}, BLANK());
+    buildPanel(); render(); save(); toast(L.freshDone);
+  }
+});
 
-                    document.getElementById('experience_container').innerHTML = '';
-                    if (data.experiences) data.experiences.forEach(exp => addExperience(exp));
+function applyI18n(){
+  const L = T[state.lang];
+  document.documentElement.lang = state.lang === 'hi' ? 'hi' : 'en';
+  document.getElementById('brandTitle').textContent = L.appName;
+  document.getElementById('railTitle').textContent = L.templates;
+  document.getElementById('tabEdit').textContent = L.edit;
+  document.getElementById('tabPreview').textContent = L.preview;
+  document.getElementById('tabTpl').textContent = L.templates;
+  document.getElementById('btnPrintTxt').textContent = L.print;
+  document.getElementById('btnFresh').textContent = L.startFresh;
+  document.getElementById('btnLang').textContent = state.lang === 'hi' ? 'EN' : 'हिं';
+  buildRail();
+}
 
-                    document.getElementById('education_container').innerHTML = '';
-                    if (data.educations) data.educations.forEach(edu => addEducation(edu));
+/* ---------------- deep links: #tpl=nebula&view=preview ---------------- */
+(function fromHash(){
+  try{
+    const h = new URLSearchParams(location.hash.replace(/^#/,''));
+    const t = h.get('tpl');
+    if(t && TEMPLATES.some(x=>x.id===t)) state.tpl = t;
+    window.__startView = h.get('view');
+  }catch(e){}
+})();
 
-                    updateResume();
-                    alert("Resume Backup data successfully restore ho gaya hai!");
-                } catch (err) {
-                    alert("Kharab JSON File: Kripya sahi backup file upload karein.");
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        // Export to Word (.doc)
-        function downloadWord() {
-            const content = document.getElementById('resume_preview').innerHTML;
-            const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' "+
-                "xmlns:w='urn:schemas-microsoft-com:office:word' "+
-                "xmlns='http://www.w3.org/TR/REC-html40'>"+
-                "<head><meta charset='utf-8'><title>Resume</title></head><body>";
-            const footer = "</body></html>";
-            const sourceHTML = header + content + footer;
-
-            const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
-            const fileDownload = document.createElement("a");
-            document.body.appendChild(fileDownload);
-            fileDownload.href = source;
-            fileDownload.download = `${document.getElementById('f_name').value}_Resume.doc`;
-            fileDownload.click();
-            document.body.removeChild(fileDownload);
-        }
-
-        // Share via WhatsApp
-        function shareWhatsApp() {
-            const name = document.getElementById('f_name').value;
-            const text = `Namaste! Maine Pro Resume Builder se apna Resume create kiya hai. Candidate Name: ${name}.`;
-            const url = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
-            window.open(url, '_blank');
-        }
-
-        // App Initialization
-        window.onload = function() {
-            initialSkillCategories.forEach(cat => addSkillCategory(cat));
-            initialHobbies.forEach(hob => addHobby(hob));
-            initialExperience.forEach(exp => addExperience(exp));
-            initialEducation.forEach(edu => addEducation(edu));
-            updateResume();
-        };
-    </script>
+/* ---------------- boot ---------------- */
+applyI18n();
+buildPanel();
+render();
+setView(window.__startView || 'edit');
+window.addEventListener('resize', ()=> fit());
+if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+window.addEventListener('load', fit);
+</script>
 </body>
 </html>
