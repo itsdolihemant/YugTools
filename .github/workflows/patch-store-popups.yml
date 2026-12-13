@@ -1,0 +1,35 @@
+name: Patch the store popups
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Close the script tag before the popups and fix the home button
+        run: |
+          set -e
+          sed -i \
+            -e 's|<!-- Modal: Yug Video Editor Pro -->|</script><!-- Modal: Yug Video Editor Pro -->|' \
+            -e 's|</div></script></body></html>|</div></body></html>|' \
+            -e 's|href="https://yugtools.in/"|href="https://github.com/itsdolihemant/YugTools"|' \
+            site/toolsStore.html
+          echo "popup anchor: $(grep -o -F '</script><!-- Modal: Yug Video Editor Pro -->' site/toolsStore.html | wc -l)"
+          echo "stray tail: $(grep -o -F '</div></script></body></html>' site/toolsStore.html | wc -l)"
+          echo "home to github: $(grep -o -F 'href="https://github.com/itsdolihemant/YugTools"' site/toolsStore.html | wc -l)"
+          echo "old home: $(grep -o -F 'yugtools.in/' site/toolsStore.html | wc -l)"
+          test "$(grep -o -F '</script><!-- Modal: Yug Video Editor Pro -->' site/toolsStore.html | wc -l)" = "1"
+          test "$(grep -o -F '</div></script></body></html>' site/toolsStore.html | wc -l)" = "0"
+          test "$(grep -o -F 'href="https://github.com/itsdolihemant/YugTools"' site/toolsStore.html | wc -l)" = "1"
+          test "$(grep -o -F 'yugtools.in/' site/toolsStore.html | wc -l)" = "0"
+          git config user.name "Instinct Agent"
+          git config user.email "agent@instinct.com"
+          git rm -q .github/workflows/patch-store-popups.yml
+          git add site/toolsStore.html
+          git commit -m "Store: popups render again, home button goes to the repo"
+          git push
