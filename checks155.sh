@@ -14,8 +14,8 @@ mkdir -p out
 exec > >(tee out/summary.txt) 2>&1
 fail=0
 
-shot(){ adb exec-out screencap -p > "out/$1.png"; }
-ui(){ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb exec-out cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; }
+shot(){ timeout 25 adb exec-out screencap -p > "out/$1.png" 2>/dev/null; }
+ui(){ timeout 20 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; timeout 20 adb exec-out cat /sdcard/ui.xml > /tmp/ui.xml 2>/dev/null; [ -s /tmp/ui.xml ] || echo "<hierarchy/>" > /tmp/ui.xml; }
 vis(){ ui; python3 - "$1" <<'PY'
 import sys,re,xml.etree.ElementTree as E
 pat=re.compile(sys.argv[1],re.I)
@@ -176,17 +176,19 @@ if tap_wait '^🔒 Vault|Vault' 8; then
 else
   echo 'FAIL: could not open the Vault from the menu'; fail=1
 fi
-adb shell input keyevent KEYCODE_BACK; sleep 4
+adb shell input keyevent KEYCODE_BACK; sleep 5
 adshot
 if locked; then echo 'FAIL: coming back from the Vault asked for the app password again'; fail=1; else echo 'PASS: coming back from the Vault did not ask the app password'; fi
-if wait_vis 'All Applications' 25; then echo 'PASS: back on the dashboard after the Vault'; else echo 'WARN: the dashboard is not on screen after the Vault'; fi
+if wait_vis 'All Applications' 25; then echo 'PASS: back on the dashboard after the Vault'; else echo 'WARN: the dashboard is not on screen after the Vault'; adshot; back_to_dash || true; fi
 shot 8-back-from-vault
 
 echo "=== WorkTime Pro: back without the app password ==="
+adshot; back_to_dash || true; adshot
 adb shell input tap 25 49; sleep 3
+wait_vis 'Calendar|Tasks' 12 || true
 if tap_wait 'WorkTime' 8; then
   sleep 5; shot 9-worktime
-  adb shell input keyevent KEYCODE_BACK; sleep 4
+  adb shell input keyevent KEYCODE_BACK; sleep 5
   adshot
   if locked; then echo 'FAIL: coming back from WorkTime Pro asked for the app password again'; fail=1; else echo 'PASS: coming back from WorkTime Pro did not ask the app password'; fi
   if wait_vis 'All Applications' 25; then echo 'PASS: back on the dashboard after WorkTime Pro'; else echo 'WARN: the dashboard is not on screen after WorkTime Pro'; fi
@@ -196,7 +198,9 @@ fi
 shot 10-back-from-worktime
 
 echo "=== the Finance Manager still asks for its PIN ==="
+adshot; back_to_dash || true; adshot
 adb shell input tap 25 49; sleep 3
+wait_vis 'Calendar|Tasks' 12 || true
 if tap_wait '^💰 Finance' 8; then
   sleep 4
   if tap_wait 'Finance Manager|Open Finance|Yug Finance' 10; then sleep 6; fi
