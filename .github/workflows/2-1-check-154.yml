@@ -33,7 +33,7 @@ jobs:
           profile: pixel
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
-          script: bash "$GITHUB_WORKSPACE/3-checks154.sh"
+          script: bash "$GITHUB_WORKSPACE/checks154.sh"
       - name: Publish the evidence
         if: always()
         env:
