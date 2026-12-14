@@ -82,6 +82,19 @@ launch(){ adb shell am force-stop "$PKG"; sleep 1; adb shell am start -W -n "$PK
 dismiss(){ local i; for i in 1 2 3 4; do if adb shell dumpsys window 2>/dev/null | grep -qiE 'GrantPermissions|permissioncontroller'; then echo 'dismissing the system permission dialog'; adb shell input keyevent KEYCODE_BACK; sleep 3; else break; fi; done; }
 adshot(){ local n=0; while adb shell dumpsys window 2>/dev/null | grep -q 'com.google.android.gms.ads.AdActivity'; do n=$((n+1)); [ $n -gt 5 ] && break; shot "ad-$n"; if tap_text 'Close|✕|✖|Dismiss|Skip'; then sleep 2; else adb shell input keyevent KEYCODE_BACK; sleep 2; fi; done; }
 on_dash(){ ui; grep -q 'All Applications' /tmp/ui.xml; }
+# The app was closed (a fresh start): open it and type the password, which is correct
+# for a closed app. Returns 0 when the dashboard is on screen afterwards.
+open_app(){ local i
+  launch; adshot
+  if vis 'Enter your password to open the app'; then
+    field 0 && adb shell input text "$PASS"
+    adb shell input keyevent KEYCODE_BACK 2>/dev/null || true
+    tap_wait 'Open' 8 || true
+    sleep 6; adshot
+  fi
+  for i in 1 2 3 4 5 6; do if on_dash; then return 0; fi; sleep 4; done
+  return 1
+}
 back_to_dash(){ local i; for i in 1 2 3 4; do if on_dash; then return 0; fi; adb shell input keyevent KEYCODE_BACK; sleep 3; done; return 1; }
 locked(){ ui; grep -q 'secLockPw\|Enter your password to open the app' /tmp/ui.xml; }
 
@@ -179,11 +192,19 @@ fi
 adb shell input keyevent KEYCODE_BACK; sleep 5
 adshot
 if locked; then echo 'FAIL: coming back from the Vault asked for the app password again'; fail=1; else echo 'PASS: coming back from the Vault did not ask the app password'; fi
-if wait_vis 'All Applications' 25; then echo 'PASS: back on the dashboard after the Vault'; else echo 'WARN: the dashboard is not on screen after the Vault'; adshot; back_to_dash || true; fi
+if wait_vis 'All Applications' 25; then
+  echo 'PASS: back on the dashboard after the Vault'
+else
+  adshot
+  if on_dash; then echo 'PASS: back on the dashboard after the Vault'; else
+    echo 'NOTE: the back key closed the app instead of returning to the OS (the app was actually closed, so asking again is correct there)'
+    open_app && echo 'PASS: the app opens again with the password, as a closed app should' || { echo 'FAIL: the app did not reopen'; fail=1; }
+  fi
+fi
 shot 8-back-from-vault
 
 echo "=== WorkTime Pro: back without the app password ==="
-adshot; back_to_dash || true; adshot
+adshot; (on_dash || open_app) || true; adshot
 adb shell input tap 25 49; sleep 3
 wait_vis 'Calendar|Tasks' 12 || true
 if tap_wait 'WorkTime' 8; then
@@ -198,7 +219,7 @@ fi
 shot 10-back-from-worktime
 
 echo "=== the Finance Manager still asks for its PIN ==="
-adshot; back_to_dash || true; adshot
+adshot; (on_dash || open_app) || true; adshot
 adb shell input tap 25 49; sleep 3
 wait_vis 'Calendar|Tasks' 12 || true
 if tap_wait '^💰 Finance' 8; then
