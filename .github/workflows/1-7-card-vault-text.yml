@@ -1,0 +1,42 @@
+name: Fix the two Vault sentences on the YugLife OS card
+
+# The card promised a Vault PIN under a changelog that removes it. This changes
+# only those two sentences, word for word, and nothing else on the card.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace the two sentences
+        run: |
+          python3 - <<'PY'
+          p='site/toolsStore.html'
+          s=open(p,encoding='utf-8').read()
+          a_old='and the vault stays locked behind its own PIN.'
+          a_new="and the vault's records stay encrypted on the phone."
+          b_old='Use the vault for passwords and notes; it asks for its own PIN every time it opens.'
+          b_new='Use the vault for passwords and notes; it opens without a separate PIN, and its records stay encrypted on the phone.'
+          for t in (a_old, b_old):
+              if s.count(t) != 1:
+                  raise SystemExit('FAIL: expected exactly one occurrence of: ' + t)
+          s = s.replace(a_old, a_new).replace(b_old, b_new)
+          if a_new not in s or b_new not in s:
+              raise SystemExit('FAIL: the replacement did not land')
+          if 'stays locked behind its own PIN' in s or 'asks for its own PIN every time it opens' in s:
+              raise SystemExit('FAIL: an old sentence is still there')
+          open(p,'w',encoding='utf-8').write(s)
+          print('card sentences updated')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "YugTools"
+          git config user.email "itsdolihemant@users.noreply.github.com"
+          git add site/toolsStore.html
+          git commit -m "Store card: the Vault no longer asks for a PIN" || echo "nothing to commit"
+          git push origin HEAD:main
