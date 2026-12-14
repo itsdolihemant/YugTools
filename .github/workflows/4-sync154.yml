@@ -1,0 +1,48 @@
+name: Sync YugLife OS 1.5.4 to the YugTools site
+
+# Puts the 1.5.4 web app at /YugTools/yuglifeos/ and points the store card at 1.5.4.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the 1.5.4 web app into site/yuglifeos
+        run: |
+          curl -sSL --fail -o /tmp/app.apk "https://github.com/itsdolihemant/YugTools/releases/download/yuglifeos-v1.5.4/1-yuglifeos-1.5.4.apk"
+          test "$(md5sum /tmp/app.apk | awk '{print $1}')" = "2d191210bbc830218341a142c8e3cea0" || { echo 'FAIL: wrong asset'; exit 1; }
+          rm -rf /tmp/x && mkdir -p /tmp/x && cd /tmp/x && unzip -q -o /tmp/app.apk 'assets/www/*'
+          cd "$GITHUB_WORKSPACE"
+          rm -rf site/yuglifeos && mkdir -p site/yuglifeos && cp -r /tmp/x/assets/www/. site/yuglifeos/
+          grep -o 'APP_VER="[0-9.]*"' site/yuglifeos/app.js || true
+          test -f site/yuglifeos/policy.js || { echo 'FAIL: policy.js missing from the unpacked app'; exit 1; }
+      - name: Point the store card at 1.5.4
+        run: |
+          python3 - <<'PY'
+          import re
+          p='site/toolsStore.html'
+          s=open(p,encoding='utf-8').read()
+          s=s.replace('yuglifeos-v1.5.3/yuglifeos-1.5.3.apk','yuglifeos-v1.5.4/1-yuglifeos-1.5.4.apk')
+          s=s.replace('>1.5.3</div>','>1.5.4</div>')
+          s=s.replace('What changed in 1.5.3','What changed in 1.5.4')
+          head='<h4 class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">What changed in 1.5.4</h4>'
+          i=s.find(head)
+          if i<0: raise SystemExit('FAIL: the 1.5.4 heading is not on the card')
+          j=s.find('<p',i); k=s.find('</p>',j)
+          new='<p class="text-slate-300 text-sm leading-relaxed">His three pages now open from the Vault menu as well, with the old copies gone, and the Vault help gives his real support address. The sidebar shows the same version as the app. A file attached in the YugMind chat now takes you straight to the Gemini key box when that key is missing.</p>'
+          s=s[:j]+new+s[k+4:]
+          open(p,'w',encoding='utf-8').write(s)
+          print('store card updated')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "YugTools"
+          git config user.email "itsdolihemant@users.noreply.github.com"
+          git add -A site/yuglifeos site/toolsStore.html
+          git commit -m "YugLife OS 1.5.4: the YugTools copy and the store card now serve 1.5.4" || echo "nothing to commit"
+          git push origin HEAD:main
