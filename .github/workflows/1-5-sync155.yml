@@ -1,0 +1,56 @@
+name: Sync YugLife OS 1.5.5 to the YugTools site
+
+# Puts the 1.5.5 web app at /YugTools/yuglifeos/ and points the store card at 1.5.5.
+# Changes only the version tile, the download link and the changelog block.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the 1.5.5 web app into site/yuglifeos
+        run: |
+          curl -sSL --fail -o /tmp/app.apk "https://github.com/itsdolihemant/YugTools/releases/download/yuglifeos-v1.5.5/1-yuglifeos-1.5.5.apk"
+          test "$(md5sum /tmp/app.apk | awk '{print $1}')" = "0006b493993f8071a5a9719a67cbfe66" || { echo 'FAIL: wrong asset'; exit 1; }
+          rm -rf /tmp/x && mkdir -p /tmp/x && cd /tmp/x && unzip -q -o /tmp/app.apk 'assets/www/*'
+          cd "$GITHUB_WORKSPACE"
+          rm -rf site/yuglifeos && mkdir -p site/yuglifeos && cp -r /tmp/x/assets/www/. site/yuglifeos/
+          grep -q 'yug_sec_open_' site/yuglifeos/sec.js || { echo 'FAIL: sec.js is not the 1.5.5 one'; exit 1; }
+          grep -q 'yg_vault_device_key' site/yuglifeos/vault.html || { echo 'FAIL: vault.html is not the 1.5.5 one'; exit 1; }
+          ls -l site/yuglifeos | head -5
+      - name: Point the store card at 1.5.5
+        run: |
+          python3 - <<'PY'
+          p='site/toolsStore.html'
+          s=open(p,encoding='utf-8').read()
+          before=len(s)
+          s=s.replace('yuglifeos-v1.5.4/1-yuglifeos-1.5.4.apk','yuglifeos-v1.5.5/1-yuglifeos-1.5.5.apk')
+          s=s.replace('>1.5.4</div>','>1.5.5</div>')
+          s=s.replace('What changed in 1.5.4','What changed in 1.5.5')
+          head='What changed in 1.5.5'
+          i=s.find(head)
+          if i<0: raise SystemExit('FAIL: the 1.5.5 heading is not on the card')
+          j=s.find('<p class="text-slate-300 text-sm leading-relaxed">',i)
+          if j<0 or j-i>400: raise SystemExit('FAIL: the changelog paragraph is not where it should be')
+          k=s.find('</p>',j)
+          new='<p class="text-slate-300 text-sm leading-relaxed">The app password is asked once. Once you are in, you stay in until the app is closed, including when you come back from the Vault or the Finance Manager. The Vault no longer asks for a password to open. The Finance Manager keeps its own PIN. When you set up password recovery you now pick one security question and type one answer, instead of answering all of them, and there is no way to skip it. The Documents and Search items are gone from the menu; search inside Notes is unchanged.</p>'
+          s=s[:j]+new+s[k+4:]
+          if 'yuglifeos-v1.5.5/1-yuglifeos-1.5.5.apk' not in s or '>1.5.5</div>' not in s:
+              raise SystemExit('FAIL: the card was not updated')
+          if '1.5.4' in s[s.find('modal-yuglifeos'):s.find('What changed in 1.5.5')+400]:
+              raise SystemExit('FAIL: a 1.5.4 mention is still inside the YugLife OS card')
+          open(p,'w',encoding='utf-8').write(s)
+          print('store card updated')
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "YugTools"
+          git config user.email "itsdolihemant@users.noreply.github.com"
+          git add -A site/yuglifeos site/toolsStore.html
+          git commit -m "YugLife OS 1.5.5: the YugTools copy and the store card now serve 1.5.5" || echo "nothing to commit"
+          git push origin HEAD:main
