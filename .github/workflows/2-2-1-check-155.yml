@@ -27,8 +27,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           WANT_MD5: ${{ inputs.apk_md5 }}
         run: |
-          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[] | select(.draft) | .assets[] | select(.name == "1-yuglifeos-1.5.5.apk") | .id' | head -1)
-          if ! [[ "$id" =~ ^[0-9]+$ ]]; then echo "no draft asset named 1-yuglifeos-1.5.5.apk"; exit 1; fi
+          gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[] | select(.draft) | "draft " + .tag_name + " assets: " + ([.assets[].name] | join(", "))' || true
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --jq '.[] | select(.draft) | .assets[] | select(.name | endswith("yuglifeos-1.5.5.apk")) | .id' | head -1)
+          if ! [[ "$id" =~ ^[0-9]+$ ]]; then echo "no draft asset ending in yuglifeos-1.5.5.apk"; exit 1; fi
           gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > /tmp/new.apk
           curl --proto '=https' -fsSL -o /tmp/old.apk "https://github.com/itsdolihemant/YugTools/releases/download/yuglifeos-v1.5.4/1-yuglifeos-1.5.4.apk"
           ls -l /tmp/new.apk /tmp/old.apk
