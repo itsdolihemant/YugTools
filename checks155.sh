@@ -163,14 +163,16 @@ for item in Home Calendar Tasks Finance Vault Notes Contacts Settings; do
   if grep -qi "text=\"[^\"]*$item" /tmp/ui.xml; then echo "PASS: the menu still has $item"; else echo "FAIL: $item is missing from the menu"; fail=1; fi
 done
 
-echo "=== the Vault still asks for its PIN, and coming back does not ask the app password again ==="
+echo "=== the Vault opens with no PIN, and coming back does not ask the app password again ==="
 if tap_wait '^🔒 Vault|Vault' 8; then
-  if wait_vis 'Create your PIN|The vault is locked|Vault PIN' 25; then
-    echo 'PASS: the Vault still asks for its PIN (unchanged, he has not answered the question yet)'
+  sleep 6
+  if vis 'Create your PIN|The vault is locked'; then
+    echo 'FAIL: the Vault still asks for a PIN'; fail=1
   else
-    echo 'WARN: the Vault PIN screen was not recognised'; ui; grep -o 'text="[^"]*"' /tmp/ui.xml | head -20
+    echo 'PASS: the Vault opens without a PIN'
   fi
-  shot 7-vault-pin
+  if wait_vis 'All Records|Add|Vault|Search' 20; then echo 'PASS: the Vault screen opened'; else echo 'WARN: the Vault screen was not recognised'; ui; grep -o 'text="[^"]*"' /tmp/ui.xml | head -20; fi
+  shot 7-vault-no-pin
 else
   echo 'FAIL: could not open the Vault from the menu'; fail=1
 fi
