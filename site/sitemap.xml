@@ -6,6 +6,27 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://itsdolihemant.github.io/YugTools/games/</loc>
+    <lastmod>2026-12-20</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://itsdolihemant.github.io/YugTools/games/car-dodge.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://itsdolihemant.github.io/YugTools/games/tile-merge.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://itsdolihemant.github.io/YugTools/games/snake.html</loc>
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://itsdolihemant.github.io/YugTools/all-tools.html</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
