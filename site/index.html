@@ -1091,13 +1091,16 @@ function drawLabels(){
       if(Math.abs(b.x-o2.x)*2<(b.w+o2.w)&&Math.abs(b.y-o2.y)*2<(b.h+o2.h)) return false; }
     return true;
   }
-  function pick(sx,sy,r,bw,bh){
-    var g=r+bh/2+7, k, b;
+  function pick(sx,sy,r,bw,bh,maxdx,tmin,bmax){
+    var g=r+bh/2+7, k, b, md=maxdx||1e9;
     var cands=[[0,g],[0,-g],[bw*0.55,g],[-bw*0.55,g],[bw*0.55,-g],[-bw*0.55,-g],
       [0,g+bh+4],[0,-g-bh-4],[bw*0.4,g+bh+4],[-bw*0.4,g+bh+4],
-      [bw*0.9,g],[bw*0.9,-g],[-bw*0.9,g],[-bw*0.9,-g],[0,g+bh*2+8],[bw*0.6,g+bh+4],[-bw*0.6,g+bh+4]];
+      [bw*0.9,g],[bw*0.9,-g],[-bw*0.9,g],[-bw*0.9,-g],[0,g+bh*2+8],[bw*0.6,g+bh+4],[-bw*0.6,g+bh+4],
+      [bw*0.9,g+bh+4],[-bw*0.9,g+bh+4],[bw*0.45,g+bh*2+8],[-bw*0.45,g+bh*2+8],[0,g+bh*3+12],[0,-g-bh*2-12]];
     for(k=0;k<cands.length;k++){
       b={x:Math.max(bw/2+6,Math.min(W-bw/2-6,sx+cands[k][0])),y:sy+cands[k][1],w:bw,h:bh};
+      if(Math.abs(b.x-sx)>md) continue;
+      if(tmin!==undefined&&(b.y<tmin||b.y>bmax)) continue;
       if(clear(b)){ boxes.push(b); return b; }
     }
     return null;
@@ -1109,7 +1112,12 @@ function drawLabels(){
     ctx.globalAlpha=alpha; ctx.fillStyle=fill; ctx.fillText(txt,x,y);
   }
   var rpx=cx+panX, rpy=cy+panY;
-  for(i=0;i<stars.length;i++){
+  var ORDER=[];
+  if(focus>=0) ORDER.push(focus);
+  for(i=0;i<stars.length;i++) if(SYSD[i]&&i!==focus) ORDER.push(i);
+  for(i=0;i<stars.length;i++) if(!SYSD[i]&&i!==focus) ORDER.push(i);
+  for(var oi=0;oi<ORDER.length;oi++){
+    i=ORDER[oi];
     var st=stars[i], R=st.R*SC;
     if(focus>=0 && focus!==i && zoom>2.2) continue;
     var lx, ly;
@@ -1128,11 +1136,9 @@ function drawLabels(){
     if(lx<-70||lx>W+70||ly<-30||ly>H+30) continue;
     ctx.font='600 '+dfs.toFixed(1)+'px '+FONT;
     var tw=ctx.measureText(DEPTS[i].n).width/2;
-    if(ly<86||ly>H-46) continue;
-    var bx=Math.max(tw+8,Math.min(W-tw-8,lx));
-    if(!SYSD[i]&&Math.abs(bx-lx)>78) continue;
-    var b1={x:bx,y:ly,w:tw*2+12,h:dfs+7};
-    boxes.push(b1);
+    var bw=tw*2+12, bh=dfs+7;
+    var b1=pick(lx,ly,0,bw,bh,SYSD[i]?bw*1.15:78,86,H-46);
+    if(!b1){ st.hitL=null; continue; }
     lab(DEPTS[i].n,b1.x,b1.y,DEPTS[i].c,(focus===i?1:0.9)*lf,3.6);
     st.hitL=b1;
     if(zoom>=1.9){
