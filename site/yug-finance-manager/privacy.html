@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Privacy Policy - Yug Finance Manager</title>
+    <meta name="description" content="Privacy Policy for Yug Finance Manager: your records stay in your own browser, encrypted with AES-256 when the PIN lock is on, with no servers, no uploads and no analytics.">
+    <link rel="canonical" href="https://itsdolihemant.github.io/YugTools/yug-finance-manager/privacy.html">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: rgba(255,255,255,0.1);
+            --gradient: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', -apple-system, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.6; padding: 20px; display: flex; justify-content: center; }
+
+        .policy-container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            margin-bottom: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            color: #818cf8;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            color: var(--text-main);
+            margin-top: 20px;
+            margin-bottom: 8px;
+        }
+
+        p, ul {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+
+        li {
+            margin-bottom: 6px;
+        }
+
+        code {
+            font-size: 0.85em;
+            color: #cbd5e1;
+        }
+
+        .highlight-box {
+            background: rgba(79, 70, 229, 0.1);
+            border-left: 3px solid var(--primary);
+            padding: 12px;
+            border-radius: 0 8px 8px 0;
+            margin: 15px 0;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+        }
+
+        .back-btn {
+            display: block;
+            width: 100%;
+            text-align: center;
+            background: var(--gradient);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 25px;
+            transition: opacity 0.2s;
+        }
+
+        .back-btn:hover {
+            opacity: 0.9;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="policy-container">
+        <div class="header">
+            <h1>Privacy Policy</h1>
+            <p>Yug Finance Manager &bull; Last Updated: December - 2026</p>
+        </div>
+
+        <div class="highlight-box">
+            <strong>Key Summary:</strong> Yug Finance Manager runs entirely inside your own browser. Your money records never leave your device, there is no server to send them to, and when the PIN lock is on they are encrypted with AES-256.
+        </div>
+
+        <h2>1. Introduction</h2>
+        <p>Welcome to <strong>Yug Finance Manager</strong>. It is a private, offline-first record-keeping app for personal and household money. This Privacy Policy explains exactly how your information is stored and what we do and do not collect.</p>
+
+        <h2>2. Local Data Storage</h2>
+        <p>Everything you enter stays on your own device, inside your browser's local storage (<code>localStorage</code>) for this site:</p>
+        <ul>
+            <li>Transactions, accounts and bank balances.</li>
+            <li>Loans, borrowings and repayments.</li>
+            <li>Investments and their recorded values.</li>
+            <li>Budgets, goals, categories and household inventory.</li>
+        </ul>
+        <p>There is no account to create and no sign-up. We do not operate any server, cloud database or backup service that holds your records.</p>
+
+        <h2>3. Encryption and Your PIN</h2>
+        <p>When the PIN lock is on, the whole database is encrypted inside your browser with <strong>AES-256-GCM</strong>. The encryption key is derived from your own 4-digit PIN using PBKDF2-SHA-256 with a random salt, and a second copy of that key is wrapped with your security answer so you can recover access without any server.</p>
+        <ul>
+            <li>Your PIN and security answer are never sent anywhere. They are used in your browser to unlock the data.</li>
+            <li>Nobody else, including us, holds a copy of the key or a master password.</li>
+            <li>If you lose both the PIN and the security answer, the data cannot be decrypted or recovered by anyone. That is the price of there being no server.</li>
+            <li>If you remove the PIN lock, your records are kept unencrypted in the same browser storage.</li>
+        </ul>
+
+        <h2>4. Information We Do Not Collect</h2>
+        <p>Yug Finance Manager does <strong>not</strong> collect, transmit or sell:</p>
+        <ul>
+            <li>Your financial entries, balances, loans, investments or household records.</li>
+            <li>Your name, email, phone number or any identity details.</li>
+            <li>Location data, device identifiers or usage analytics.</li>
+            <li>Passwords or PINs, which stay on your device.</li>
+        </ul>
+        <p>There are no tracking scripts, advertising pixels or analytics beacons on this tool.</p>
+
+        <h2>5. Backups</h2>
+        <p>You can export a JSON backup of your records at any time, either as a plain file or as a protected file. That file is yours, it is saved wherever you choose, and it is the only copy that exists outside your browser. Keep it somewhere safe.</p>
+
+        <h2>6. Clearing Your Data</h2>
+        <p>Clearing this site's data in your browser, or using the reset option inside the app, permanently removes the records from that browser. We cannot restore them, because we never had them. Export a backup before clearing anything.</p>
+
+        <h2>7. Data Security</h2>
+        <p>Because your data lives entirely on your device, its safety depends on who can open that device and that browser. Use your PIN lock, keep your phone or computer locked, and keep regular backups.</p>
+
+        <h2>8. Contact Us</h2>
+        <p>If you have any questions, suggestions, or concerns regarding this privacy policy or the app, feel free to reach out via support:</p>
+        <p><strong>Email:</strong> itsdolihemant@gmail.com</p>
+
+        <a href="javascript:void(0);" onclick="handleBackAction()" class="back-btn">Close / Go Back</a>
+
+<script>
+    function handleBackAction() {
+        if (window.history.length > 1) {
+            window.history.back();
+        } else {
+            try {
+                window.close();
+            } catch (e) {
+                window.location.href = "../";
+            }
+        }
+    }
+</script>
+
+        <div class="footer">
+            &copy; 2026 YugTools. All rights reserved.
+        </div>
+    </div>
+
+</body>
+</html>
