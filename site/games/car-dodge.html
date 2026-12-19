@@ -107,9 +107,9 @@ function loop(ts){
   if(!running) return;
   if(!last) last=ts;
   var dt=Math.min(0.05,(ts-last)/1000); last=ts; t+=dt;
-  speed=210+Math.min(260,t*9); spawn=Math.max(0.42,0.95-t*0.012);
+  speed=210+Math.min(260,t*9);
   car.x+=(laneX(car.lane)-car.x)*Math.min(1,dt*13);
-  spawn-=dt; if(spawn<=0){ spawnCar(); }
+  spawn-=dt; if(spawn<=0){ spawnCar(); spawn=Math.max(0.42,0.95-t*0.012); }
   for(var i=obs.length-1;i>=0;i--){
     var o=obs[i]; o.y+=speed*dt;
     if(o.y>H+90){ obs.splice(i,1); score++; scEl.textContent=score; continue; }
