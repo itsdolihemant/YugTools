@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04060b">
+<title>Snake - Free Classic Snake Game in the Browser | YugTools</title>
+<meta name="description" content="Snake is the classic grid game by YugTools: swipe to steer, eat the dots, and do not hit the wall or your own tail. Free, one page, works offline, no download.">
+<link rel="canonical" href="https://itsdolihemant.github.io/YugTools/games/snake.html">
+<link rel="stylesheet" href="../theme.css">
+<style>
+#wrap{position:relative;width:100%;max-width:420px;margin:8px auto 0;border-radius:16px;overflow:hidden;
+  border:1px solid rgba(255,255,255,.10);background:#05070c;touch-action:none;user-select:none;-webkit-user-select:none}
+#cv{display:block;width:100%;height:auto;touch-action:none}
+#hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:10px 14px;
+  font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#dbe6f6;pointer-events:none;letter-spacing:.06em}
+#gov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:rgba(4,6,11,.86);text-align:center;padding:18px}
+#gov.hide{display:none}
+#gov b{font-size:22px;color:#fff}
+#gov span{font-size:14px;color:#9fb0c8;max-width:260px;line-height:1.5}
+#gov button{margin-top:6px;padding:12px 22px;border-radius:999px;border:0;background:#7aa6ff;color:#04121f;
+  font:700 14px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.hint{font-size:13.5px;color:#8b96a8;text-align:center;margin:10px 0 0}
+</style>
+</head>
+<body>
+<button id="menuBtn" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button>
+<div id="ov"></div>
+<nav id="drawer" aria-label="Site menu">
+  <div class="dh">YugTools</div>
+  <a href="../">Home</a>
+  <a href="../all-tools.html">All tools</a>
+  <a href="../dashboard.html">Dashboard</a>
+  <a href="./">Games</a>
+  <a href="../about.html">About Us</a>
+  <a href="../contact.html">Contact Us</a>
+  <a href="../privacy.html">Privacy Policy</a>
+  <a href="../support.html">Helpline &amp; Support</a>
+  <button id="closeBtn" aria-label="Close menu">Close menu</button>
+  <div class="dw">YugTools &middot; free tools that run in your browser.</div>
+</nav>
+<main>
+<span class="tag">Game</span>
+<h1>Snake</h1>
+<p class="lead">The old grid game: swipe to steer the snake, eat the dots, and grow without running into the wall or your own tail.</p>
+<div id="wrap">
+  <canvas id="cv" width="360" height="420"></canvas>
+  <div id="hud"><span id="sc">0</span><span id="bs">BEST 0</span></div>
+  <div id="gov">
+    <b id="ovt">Snake</b>
+    <span id="ovs">Swipe anywhere on the board to turn. Eat the glowing dots. The snake gets faster.</span>
+    <button id="go">Start</button>
+  </div>
+</div>
+<p class="hint">Swipe up, down, left or right to turn.</p>
+<h2>What this game is</h2>
+<p>Snake is one of the oldest video games there is, and it still works on a phone with one thumb. You steer a snake around a grid, it grows every time it eats, and the run ends when it hits the wall or its own body. There is no level and no ending: the only thing that changes is how long you last.</p>
+<h2>How to play</h2>
+<ul>
+  <li>Swipe on the board to turn the snake up, down, left or right. On a keyboard the arrow keys work too.</li>
+  <li>Every dot you eat adds one segment to the snake and one point to the score.</li>
+  <li>Each dot makes the snake a little faster, so the space you have to react gets smaller.</li>
+  <li>Hitting the wall or your own tail ends the run. Your best score is kept on your device.</li>
+</ul>
+<p class="mut">No download, no account, no ads. One page of code that runs in your browser.</p>
+</main>
+<footer class="end">YugTools &middot; built by Hemant Kumar &middot; <a href="./">All games</a></footer>
+<script src="../site.js"></script>
+<script>
+(function(){
+var cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+var W=360,H=420; cv.width=W*2; cv.height=H*2; ctx.scale(2,2);
+var scEl=document.getElementById('sc'), bsEl=document.getElementById('bs');
+var gov=document.getElementById('gov'), ovt=document.getElementById('ovt'), ovs=document.getElementById('ovs'), go=document.getElementById('go');
+var best=0; try{ best=+(localStorage.getItem('yg_sn_best')||0); }catch(e){}
+bsEl.textContent='BEST '+best;
+var cols=15, rows=17, cell=Math.floor(Math.min((W-16)/cols,(H-16)/rows));
+var ox=Math.round((W-cols*cell)/2), oy=Math.round((H-rows*cell)/2);
+var snake, dir, next, food, score, running=false, acc=0, step=0.16, last=0, dead=false;
+function reset(){
+  snake=[{x:7,y:8},{x:6,y:8},{x:5,y:8}]; dir={x:1,y:0}; next={x:1,y:0};
+  score=0; step=0.16; acc=0; dead=false; scEl.textContent='0'; placeFood();
+}
+function placeFood(){
+  var free=[]; for(var y=0;y<rows;y++) for(var x=0;x<cols;x++){ if(!snake.some(function(s){return s.x===x&&s.y===y;})) free.push({x:x,y:y}); }
+  food=free.length?free[Math.floor(Math.random()*free.length)]:{x:0,y:0};
+}
+function start(){ reset(); running=true; gov.classList.add('hide'); last=0; draw(); requestAnimationFrame(loop); }
+function finish(){ running=false; dead=true; if(score>best){ best=score; try{localStorage.setItem('yg_sn_best',best);}catch(e){} bsEl.textContent='BEST '+best; }
+  ovt.textContent='Run over'; ovs.textContent='You ate '+score+'. Best: '+best+'.'; go.textContent='Play again'; gov.classList.remove('hide'); }
+function turn(nx,ny){
+  if(!running) return;
+  if(nx===-dir.x&&ny===-dir.y) return;
+  next={x:nx,y:ny};
+}
+function tickStep(){
+  dir=next;
+  var head={x:snake[0].x+dir.x, y:snake[0].y+dir.y};
+  if(head.x<0||head.y<0||head.x>=cols||head.y>=rows) return finish();
+  for(var i=0;i<snake.length-1;i++) if(snake[i].x===head.x&&snake[i].y===head.y) return finish();
+  snake.unshift(head);
+  if(head.x===food.x&&head.y===food.y){ score++; scEl.textContent=score; step=Math.max(0.075,step*0.965); placeFood(); }
+  else snake.pop();
+}
+function loop(ts){
+  if(!running) return;
+  if(!last) last=ts;
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts; acc+=dt;
+  while(acc>=step){ acc-=step; if(running) tickStep(); }
+  draw();
+  if(running) requestAnimationFrame(loop);
+}
+function draw(){
+  ctx.fillStyle='#05070c'; ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='rgba(255,255,255,.045)'; ctx.lineWidth=1;
+  for(var x=0;x<=cols;x++){ ctx.beginPath(); ctx.moveTo(ox+x*cell,oy); ctx.lineTo(ox+x*cell,oy+rows*cell); ctx.stroke(); }
+  for(var y=0;y<=rows;y++){ ctx.beginPath(); ctx.moveTo(ox,oy+y*cell); ctx.lineTo(ox+cols*cell,oy+y*cell); ctx.stroke(); }
+  if(food){
+    ctx.fillStyle='#ffd479'; ctx.beginPath();
+    ctx.arc(ox+food.x*cell+cell/2, oy+food.y*cell+cell/2, cell*0.28, 0, 6.2832); ctx.fill();
+    ctx.fillStyle='rgba(255,212,121,.18)'; ctx.beginPath();
+    ctx.arc(ox+food.x*cell+cell/2, oy+food.y*cell+cell/2, cell*0.55, 0, 6.2832); ctx.fill();
+  }
+  if(snake) for(var i=snake.length-1;i>=0;i--){
+    var s=snake[i], f=1-i/(snake.length+2);
+    ctx.fillStyle=i===0?'#9ec2ff':'rgba(122,166,255,'+(0.35+0.55*f)+')';
+    roundRect(ctx, ox+s.x*cell+1.5, oy+s.y*cell+1.5, cell-3, cell-3, Math.max(3,cell*0.28)); ctx.fill();
+  }
+}
+function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+var sx=null, sy=null;
+cv.addEventListener('pointerdown',function(e){ var r=cv.getBoundingClientRect(); sx=e.clientX-r.left; sy=e.clientY-r.top; });
+cv.addEventListener('pointerup',function(e){
+  if(sx===null) return;
+  var r=cv.getBoundingClientRect(), dx=(e.clientX-r.left)-sx, dy=(e.clientY-r.top)-sy; sx=null;
+  if(Math.abs(dx)<16&&Math.abs(dy)<16) return;
+  if(Math.abs(dx)>Math.abs(dy)) turn(dx>0?1:-1,0); else turn(0,dy>0?1:-1);
+});
+cv.addEventListener('pointercancel',function(){ sx=null; });
+document.addEventListener('keydown',function(e){
+  var k=e.key;
+  if(k==='ArrowLeft') turn(-1,0); else if(k==='ArrowRight') turn(1,0);
+  else if(k==='ArrowUp') turn(0,-1); else if(k==='ArrowDown') turn(0,1);
+});
+go.addEventListener('click',start);
+snake=[{x:7,y:8},{x:6,y:8},{x:5,y:8}]; food={x:3,y:3}; dir={x:1,y:0}; next={x:1,y:0}; score=0;
+draw();
+})();
+</script>
+</body>
+</html>
