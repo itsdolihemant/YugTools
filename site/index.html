@@ -189,17 +189,19 @@ var logoP=[], starP=[], stars=[], planets=[], moons=[], PB=[];
 var rnd=(function(){var s=987654321;return function(){s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};})();
 
 var RING0=174, RSTEP=39;
+var SYSTEMS={Games:{orb:452, ang:3.62, orbR:34}};
+var SYSD={}; for(var gi=0;gi<DEPTS.length;gi++){ if(SYSTEMS[DEPTS[gi].n]) SYSD[gi]=SYSTEMS[DEPTS[gi].n]; }
 var RINC=[0.30,-0.55,0.78,-0.90,0.42,-0.62,0.95,-0.38];
 var RNODE=[0.00,0.90,-1.70,0.40,2.20,-0.60,1.30,-2.50];
 for(var i=0;i<DEPTS.length;i++){
   var d=DEPTS[i], base=hex2rgb(d.c);
-  var st={i:i,R:RING0+i*RSTEP,orb:0,ang:0,dly:i*0.055,x:0,y:0,sx:0,sy:0,r:0,col:d.c,
+  var st={i:i,R:RING0+i*RSTEP,orb:(SYSD[i]?SYSD[i].orb:0),ang:(SYSD[i]?SYSD[i].ang:0),orbR:(SYSD[i]?SYSD[i].orbR:0),dly:i*0.055,x:0,y:0,sx:0,sy:0,r:0,col:d.c,
       inc:RINC[i%RINC.length],node:RNODE[i%RNODE.length]};
   stars.push(st);
   var nt=d.t.length;
   for(var j=0;j<nt;j++){
     var tool=d.t[j];
-    var pr=st.R+(j%2?7:-7);
+    var pr=SYSD[i]?(SYSD[i].orbR*(j%2?1.0:0.76)):(st.R+(j%2?7:-7));
     var ang=(j/nt)*Math.PI*2 + i*0.62;
     var pl={d:i,t:j,pr:pr,ang:ang,sp:0.052+i*0.0055,inc:0,x:0,y:0,sx:0,sy:0,r:0,parts:[],moons:[],
       el:(rnd()-0.5)*0.18*pr};
@@ -793,9 +795,11 @@ function ringPoint(i,aa){
   var st=stars[i];
   var cs=Math.cos(spin), ss=Math.sin(spin);
   var ci=Math.cos(st.inc), si=Math.sin(st.inc), cn=Math.cos(st.node), sn=Math.sin(st.node);
-  var qx=Math.cos(aa)*st.R, qz=Math.sin(aa)*st.R;
+  var R0=SYSD[i]?st.orbR:st.R;
+  var qx=Math.cos(aa)*R0, qz=Math.sin(aa)*R0;
   var qy=-qz*si, qz2=qz*ci;
   var rx=qx*cn-qz2*sn, rz=qx*sn+qz2*cn;
+  if(SYSD[i]) return projectG(st.wx+(rx*cs-rz*ss), st.wy+qy, st.wz+(rx*ss+rz*cs));
   return projectG(rx*cs-rz*ss, qy, rx*ss+rz*cs);
 }
 var resScale=1, resStep=0;
@@ -1007,8 +1011,8 @@ function drawLogo(){
 function drawBodies(){
   var px0=cx+panX, py0=cy+panY, iF=Math.min(1,intro*1.4);
   for(var i=0;i<stars.length;i++){
-    var st=stars[i], R=st.R*SC;
-    if(R<5) continue;
+    var st=stars[i], R=(SYSD[i]?st.orbR:st.R)*SC;
+    if(R<3) continue;
     var on=(focus===i);
     ctx.beginPath();
     for(var q=0;q<=40;q++){
@@ -1018,12 +1022,20 @@ function drawBodies(){
     ctx.strokeStyle=DEPTS[i].c;
     ctx.globalAlpha=(on?0.60:0.22)*iF;
     ctx.lineWidth=on?2.0:1.1; ctx.stroke(); ctx.globalAlpha=1;
+    if(SYSD[i]){
+      var sp0=projectG(st.wx,st.wy,st.wz);
+      var rr=Math.max(2.4,3.2*SC*1.6)*iF;
+      var g0=ctx.createRadialGradient(sp0.x,sp0.y,0,sp0.x,sp0.y,rr*5);
+      g0.addColorStop(0,'#ffffff'); g0.addColorStop(0.28,DEPTS[i].c); g0.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.globalAlpha=(on?1:0.9)*iF; ctx.fillStyle=g0;
+      ctx.beginPath(); ctx.arc(sp0.x,sp0.y,rr*5,0,6.2832); ctx.fill(); ctx.globalAlpha=1;
+    }
   }
   for(var j=0;j<planets.length;j++){
     var pl=planets[j];
     var pp=projectG(pl.wx,pl.wy,pl.wz);
     var dsc=1+0.26*Math.max(-1,Math.min(1,pp.d/STAR_R));
-    pl.sx=pp.x; pl.sy=pp.y; pl.r=Math.max(7.2,8*SC)*dsc;
+    pl.sx=pp.x; pl.sy=pp.y; pl.r=(SYSD[pl.d]?Math.max(1.6,pl.pr*0.20*SC):Math.max(7.2,8*SC))*dsc;
     var pfog=fogOf(pp.d)*Math.min(1,intro*2.2);
     var prad=Math.max(7.2,9.5*SC*(pl.psz||1))*dsc;
     if(pp.x>-90&&pp.y>-90&&pp.x<W+90&&pp.y<H+90){
@@ -1099,13 +1111,21 @@ function drawLabels(){
   var rpx=cx+panX, rpy=cy+panY;
   for(i=0;i<stars.length;i++){
     var st=stars[i], R=st.R*SC;
+    if(focus>=0 && focus!==i && zoom>2.2) continue;
+    var lx, ly;
+    if(SYSD[i]){
+      var sp1=projectG(st.wx,st.wy,st.wz); st.sx=sp1.x; st.sy=sp1.y;
+      var gdx=sp1.x-rpx, gdy=sp1.y-rpy, gdl=Math.sqrt(gdx*gdx+gdy*gdy)||1;
+      lx=sp1.x+gdx/gdl*(dfs*0.9+12); ly=sp1.y+gdy/gdl*(dfs*0.9+12);
+    } else {
     var la=-Math.PI/2 + i*(Math.PI*2/stars.length);
     var best=null, bestd=-1, t2;
     for(t2=0;t2<stars.length;t2++){
       var qp=ringPoint(t2,la), ddx=qp.x-rpx, ddy=qp.y-rpy, dd=ddx*ddx+ddy*ddy;
       if(dd>bestd){ bestd=dd; best=qp; }
     }
-    var dl=Math.sqrt(bestd)||1, lx=best.x+(best.x-rpx)/dl*13, ly=best.y+(best.y-rpy)/dl*13;
+    var dl=Math.sqrt(bestd)||1; lx=best.x+(best.x-rpx)/dl*13; ly=best.y+(best.y-rpy)/dl*13;
+    }
     if(lx<-70||lx>W+70||ly<-30||ly>H+30) continue;
     ctx.font='600 '+dfs.toFixed(1)+'px '+FONT;
     var tw=ctx.measureText(DEPTS[i].n).width/2;
@@ -1176,11 +1196,15 @@ function zoomAt(nz,mx,my){
 }
 function startFlight(){ flight={fx:panX,fy:panY,t0:pt,dur:0.72,p:0}; }
 function fitSystem(i){
+  if(SYSD[i]){ var w0=(Math.min(W,H)*0.30)/(SYSD[i].orbR*1.7*fitK); return Math.max(1.05,Math.min(12,w0)); }
   var R=stars[i].R;
   var want=(W*0.90)/(2*R*fitK);
   return Math.max(1.05,Math.min(6.5,want));
 }
-function flyStar(i){ focus=i; follow=null; tzoom=fitSystem(i); tpanX=0; tpanY=0; sel=null; startFlight(); showDept(i); }
+function flyStar(i){ focus=i; follow=null; tzoom=fitSystem(i);
+  if(SYSD[i]){ var st=stars[i]; follow={ref:st, ring:function(){ return Math.max(30, SYSD[i].orbR*fitK*tzoom*1.9); }}; }
+  else { tpanX=0; tpanY=0; }
+  sel=null; startFlight(); showDept(i); }
 function flyPlanet(pl){ focus=pl.d; follow={ref:pl,ring:function(){return Math.max(18,pl.r*2.1);}}; tzoom=9.5; sel=pl; startFlight(); showTool(pl); }
 function flyMoon(pl,mo){ focus=pl.d; follow={ref:mo,ring:function(){return 11;}}; tzoom=11; sel=mo; startFlight(); showTool(pl); }
 function resetView(){ follow=null; flight=null; sel=null; focus=-1; tzoom=1; tpanX=0; tpanY=0; hideCard(); }
