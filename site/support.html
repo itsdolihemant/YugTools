@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#04060b">
+<title>Helpline &amp; Support · YugTools</title>
+<meta name="description" content="How to get help with a YugTools tool: what to email, what to include, how long a reply takes, and fixes for the most common problems.">
+<link rel="stylesheet" href="./theme.css">
+</head>
+<body>
+<button id="menuBtn" aria-label="Open menu" aria-expanded="false"><i></i><i></i><i></i></button>
+<div id="ov"></div>
+<nav id="drawer" aria-label="Site menu">
+  <div class="dh">YugTools</div>
+  <a href="./">Home</a>
+  <a href="./dashboard.html">Dashboard</a>
+  <a href="./about.html">About Us</a>
+  <a href="./contact.html">Contact Us</a>
+  <a href="./privacy.html">Privacy Policy</a>
+  <a href="./support.html" class="cur">Helpline &amp; Support</a>
+  <button id="closeBtn" aria-label="Close menu">Close menu</button>
+  <div class="dw">YugTools · free tools that run in your browser.</div>
+</nav>
+
+<main>
+<span class="tag">Helpline &amp; Support</span>
+<h1>Get a problem fixed</h1>
+<p class="lead">There is no call centre and no chat window here. There is one developer and one email address, and a message with the right details usually gets a fix in a single round.</p>
+
+<div class="card">
+  <h2>Email support</h2>
+  <div class="kv"><b>Address</b><span><a href="mailto:itsdolihemant@gmail.com">itsdolihemant@gmail.com</a></span></div>
+  <div class="kv"><b>Reply time</b><span>Usually within two to three days</span></div>
+  <div class="kv"><b>Written by</b><span>Hemant Kumar, the developer</span></div>
+</div>
+
+<h2>What to put in the email</h2>
+<p>A message with these six things can be acted on immediately. Without them, the first reply is always a question, and that costs days.</p>
+<ol>
+  <li><b>Tool name</b> — the exact one, for example "Merge PDF" or "Unlock PDF", not just "the PDF one".</li>
+  <li><b>What you did</b> — the steps, in order, including the button you pressed.</li>
+  <li><b>What happened</b> — the error text if there was one, or "nothing happened", or "the result was wrong".</li>
+  <li><b>What you expected</b> — one line is enough.</li>
+  <li><b>Your phone and browser</b> — your phone model, your browser name, and your Android or iOS version. This matters more than people expect.</li>
+  <li><b>A screenshot</b> — the whole screen if you can, so the layout and the message are both visible.</li>
+</ol>
+<div class="note">Do not attach a private document to a support email. The tools work on files in your browser; a copy in an inbox is not needed to fix a bug, and it is one more place your file should not be.</div>
+
+<h2>Common problems and the fix</h2>
+
+<h3>"The data I made in a tool disappeared"</h3>
+<p>Tools on this site do not keep your work on a server, because there is no server. If a tool held something in the open tab, closing or reloading the tab clears it. Clearing browser data, switching to private mode, or opening the site in a different browser also starts from empty. Keep the result you need by downloading or copying it before you leave the page.</p>
+
+<h3>"A tool page will not open"</h3>
+<p>The pages are static files, so the first load needs a working connection. If a page stays blank: check the connection, pull down to refresh, and try again in Chrome. If only one tool fails while the rest work, that tool is the bug — report it with the tool name.</p>
+
+<h3>"A PDF will not open or says it is protected"</h3>
+<p>A password-protected PDF has to be unlocked before other PDF tools can read it. Use Unlock PDF with the password you already know, then run the merge, compress or convert on the unlocked copy. A password you do not know cannot be bypassed by any tool here, and none of these tools claim to.</p>
+
+<h3>"The file is too large on my phone"</h3>
+<p>Large files depend on the phone's memory more than on the tool. If a big file stalls, try a smaller one to confirm the tool works, then split the job, or run it on a laptop. Nothing is lost by trying: the file is processed on your device, so a failed attempt sends nothing anywhere.</p>
+
+<h3>"I want to use it without the browser bar"</h3>
+<p>The galaxy page has a full screen button in the top right corner; on Android Chrome that hides the browser bars. You can also add the site to your home screen from the browser menu, which opens it like an app.</p>
+
+<h3>"The page looks broken or half loaded"</h3>
+<p>Rotate the phone once, or refresh. If it stays broken, a screenshot of the whole screen is the fastest way to get it fixed, especially if you mention the phone model.</p>
+
+<h2>Feature requests</h2>
+<p>If a tool you need does not exist, describe the job rather than the feature: "I need to combine ten photos into one PDF under 2 MB" is more useful than "add a PDF tool". Requests that match a job other people also have are the ones that get built first.</p>
+
+<h2>What support is not</h2>
+<ul>
+  <li>No phone support and no live chat.</li>
+  <li>No recovery of a file that was lost on your device. Nothing is stored on our side, so there is nothing to recover from.</li>
+  <li>No legal, financial or medical advice. The calculators show arithmetic, not recommendations.</li>
+  <li>No paid priority queue. Every email is read in the order it arrives.</li>
+</ul>
+
+<h2>Reporting something serious</h2>
+<p>If you find a security problem — a way to make a tool leak data, or a page that could harm a visitor — email the same address with "SECURITY" at the start of the subject. Describe the steps without publishing them elsewhere first, so it can be fixed before it is used.</p>
+
+<footer class="end">YugTools · built by Hemant Kumar · <a href="./contact.html">Contact</a> · <a href="./privacy.html">Privacy</a></footer>
+</main>
+<script src="./site.js"></script>
+</body>
+</html>
