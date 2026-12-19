@@ -189,7 +189,7 @@ var logoP=[], starP=[], stars=[], planets=[], moons=[], PB=[];
 var rnd=(function(){var s=987654321;return function(){s=(s*1103515245+12345)&0x7fffffff;return s/0x7fffffff;};})();
 
 var RING0=174, RSTEP=39;
-var SYSTEMS={Games:{orb:452, ang:3.62, orbR:34}};
+var SYSTEMS={Games:{orb:430, ang:2.30, orbR:34}};
 var SYSD={}; for(var gi=0;gi<DEPTS.length;gi++){ if(SYSTEMS[DEPTS[gi].n]) SYSD[gi]=SYSTEMS[DEPTS[gi].n]; }
 var RINC=[0.30,-0.55,0.78,-0.90,0.42,-0.62,0.95,-0.38];
 var RNODE=[0.00,0.90,-1.70,0.40,2.20,-0.60,1.30,-2.50];
@@ -1115,8 +1115,7 @@ function drawLabels(){
     var lx, ly;
     if(SYSD[i]){
       var sp1=projectG(st.wx,st.wy,st.wz); st.sx=sp1.x; st.sy=sp1.y;
-      var gdx=sp1.x-rpx, gdy=sp1.y-rpy, gdl=Math.sqrt(gdx*gdx+gdy*gdy)||1;
-      lx=sp1.x+gdx/gdl*(dfs*0.9+12); ly=sp1.y+gdy/gdl*(dfs*0.9+12);
+      lx=sp1.x; ly=sp1.y-dfs*1.25-8;
     } else {
     var la=-Math.PI/2 + i*(Math.PI*2/stars.length);
     var best=null, bestd=-1, t2;
@@ -1131,7 +1130,7 @@ function drawLabels(){
     var tw=ctx.measureText(DEPTS[i].n).width/2;
     if(ly<86||ly>H-46) continue;
     var bx=Math.max(tw+8,Math.min(W-tw-8,lx));
-    if(Math.abs(bx-lx)>78) continue;
+    if(!SYSD[i]&&Math.abs(bx-lx)>78) continue;
     var b1={x:bx,y:ly,w:tw*2+12,h:dfs+7};
     boxes.push(b1);
     lab(DEPTS[i].n,b1.x,b1.y,DEPTS[i].c,(focus===i?1:0.9)*lf,3.6);
@@ -1154,7 +1153,7 @@ function drawLabels(){
       var mfocP=(follow&&(follow.ref===pl||pl.moons.indexOf(follow.ref)>=0));
       var b2=mfocP?null:pick(pl.sx,pl.sy,Math.max(10,pl.r*1.05),pw*2+7,pfs+4);
       if(b2){
-        lab(DEPTS[pl.d].t[pl.t].n,b2.x,b2.y,'#cdd6e6',0.85*lf,3.2);
+        if(zoom>=1.9||mfocP){ lab(DEPTS[pl.d].t[pl.t].n,b2.x,b2.y,'#cdd6e6',0.85*lf,3.2); }
         pl.hitL=b2;
       } else { pl.hitL=null; }
       ctx.globalAlpha=1;
