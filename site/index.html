@@ -1859,7 +1859,7 @@ window.__g={
     screen:stars.map(function(s){return [Math.round(s.sx),Math.round(s.sy)];}),
     planetsScreen:planets.map(function(p){return [Math.round(p.sx),Math.round(p.sy)];})}; },
   setZoom:function(z){ zoomAt(z,cx,cy); },
-  skipIntro:function(){ intro=1; endCine(); },
+  cineIntro:function(){ intro=1; endCine(); },
   cine:function(t){ if(t===undefined) return cine.t; cine.t=t; return cine.t; },
   step:function(sec){ var n=Math.round(sec/0.016); for(var i=0;i<n;i++) tick(0.016); drawFrame(); },
   res:function(){ return {step:resStep,scale:resScale,dpr:DPR,avg:frameAvg}; },
