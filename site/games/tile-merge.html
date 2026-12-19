@@ -149,6 +149,9 @@ function canMove(){
 }
 function draw(){
   ctx.fillStyle='#0a0f18'; ctx.fillRect(0,0,W,H);
+  var ds=Math.max(22,cell*0.34);
+  ctx.fillStyle='rgba(255,255,255,.07)';
+  for(var gy=ds/2;gy<H;gy+=ds) for(var gx=ds/2;gx<W;gx+=ds){ ctx.fillRect(gx,gy,2,2); }
   ctx.fillStyle='rgba(255,255,255,.04)'; ctx.fillRect(boardX-4,boardY-4,cell*N+gap*(N-1)+8,cell*N+gap*(N-1)+8);
   for(var r=0;r<N;r++) for(var c=0;c<N;c++){
     var x=boardX+c*(cell+gap), y=boardY+r*(cell+gap), v=g?g[r][c]:0;
