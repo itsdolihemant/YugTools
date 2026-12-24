@@ -1,0 +1,31 @@
+name: web 217
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/web217.yml'
+permissions:
+  contents: write
+  actions: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply 2.1.7
+        run: |
+          echo 'H4sIAMxeLWsC/9VYbW/bNhD+7l9xddFKWm3F9tA2U+oMW9IgBdamQPOtKAZGpGLCNClQVBwvyX/fHSW7SmwrTboNqz5I4tvx7rnnji/dbncUD+PXYDS4iYDCMc2ZMlrAXJxBavJFAgf9kywDWQDDilK7HmjjYGJKW8TdbrcjZ7mxDnLmJkqedTrWYPN4WY4/4jcM4iDqSH6J9b55B4JCOhHQz9zYqZMz0c+t8RVSc3EZT9xMBZ0CR+C42ArG/3Ti0oVCp4ZLfT4OSpf1d1Fuh4sMrMhDozgqJ+b4Gg+jpAP4nCtzxhQUvjBFaUXsraDOka9kRSFQf2wbg+41p08qg+EZhydjemfGwjMbwDMIpz3qjEI+J78MvlSSCi8eNVEsFSttUMHOUxjGMBUi9zCjGZZVCC6RF9rZRQ/m0mG1gxmboonUMgNzgeohPh0yEQGHxiOzUBYfjJ0xFcFVB+48qdGFI9nCCn5y6r1iC3GkDHMhN2k5w7b4XLi3StDv74t3PAy0l3dM6r3TeemCKL5gqhQRXF/DYG9tFu/u1GTZBzOHX2EAydcp13uzPI85cyxmzglkm07FZyyLLyjkihjoyiLBL4Lrkqa+xsXOHMlLwcNRFMHNbdE3IFQh4AoB6vmGHx+pSicr0u9Dpra+njYigTEV3noW3jJ0pUxT3sNciNK3OgYjYQOHV8C8x0wRZ8oYG1o2RyfswCB+GcFP9Gm3yY9HwB/HNoJU6mEihwht6YaJGVLFKJEjXzFKDP6oUqcTj30b9Nv491gra2KSr44tJRjjHgnFRjr9k6Y/mnW1cd9HuopfT2EU11mb0urMaIeKc6MDB4xzKPMq724iohLOw1J4gPJk0ANGL0WvCb2MQzXpJ2eLQ7bwv2SUr21x/uMlH5ApS9nb44cezhY+cdkYKbA5/zSccqKj1Yj7esLz5xDauKLMeDwOPgY0QbPm+DBADngb4xoReDGGsOHmlQNxnc+kElU/ckaVLqPW2NkYC6Fb5MLg4t+kFi7jgS5nZ8IGESbZZltCZtToRJuNfjiKVxs7NGVtkfHVJBJ1OrkdFffBtV1mrRsK3Mcl5uG+85wj7zVS1Qr0nVrZLfDdtNK0yb1ta2qqXf/g5OgI11KptbCnODW52itjUTUehrd4dn09oOw5xPeOf7+AYBK0kuk79PjkLO7MwrtorQj81XjJx92lkO7+YPJmh8uLfVIL1ltXjT6H/Rz77PVJOIeTFaCkpl0j7iulLnyTT3GbYK4Ixb9xA5MfoAWHpVu07Vxqjj5EpOfp/TIVymwX9AetPCgonYh0KjjGc/jNSvixp7hzvq1IhGlgozY5k3y5QM/YZYgpmEMfDe+DukN3oW6RIjhkUi0qAX55SSBAGjY569uIpTVNW9LdD+JCDKInYUo5BrPH1Rok1bHRlkrgnlVUy3FVVx182BkebII9XLtdafUe3LQC3JQ2rOXQaUzg4WjhwU4p7mECdJxEorAMt7LAERcIqZlXzVEMwVriQk9RcxrVIiSeyYxjxM56rl7lT+o1Qi+ueo6x6DvEwf0L9PJ5g6EOPv4pfTCVdjH5LpQYd2fMnkvddyZPdvPLPbQQM0Qh/xLJIN59acVsDz2pjE0umA37eGCWOGIR1R3nQp5PXPJ6MNjr7q8zcrfKMZ17VauVaU7+erQ2OR3G+7PSCY7zU4LqT6r5h7iNhYYlr9CSbvu09NxVGLElVoPnIYZg5fNlycc2hDLDAzT69KQ+I9M1Bd1OpIhqqXB3yGE+wcWzHv3ecN/F6LgdhlWqbtuO/Kf+bA+AwSbi/7/93XatBL95Iyhl+Aj2tb3a1qxUqh59pkw6BdwAVjcqhAAIZnGNXMWtz74ICzdzncCrW3cvODmedoZD+imcRLFUHFERTxEVxVIzE0gYnIy0qTGuhmfSFu7f4x4mE7r5mlvpRHX1RRCs3X4habQLV7do0Lg9wwOG0GERRZ2/AUJ/y8vpEwAA' | base64 -d | gunzip > /tmp/p.py
+          python3 /tmp/p.py
+
+      - name: Commit and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name itsdolihemant
+          git config user.email itsdolihemant@users.noreply.github.com
+          git add -A
+          git commit -m "WorkTime Pro: C-Off is a count, not hours; 2.1.7"
+          git push
+          sleep 5
+          gh workflow run deploy.yml --ref main
