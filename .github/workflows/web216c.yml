@@ -1,0 +1,29 @@
+name: web 216c
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/web216c.yml'
+permissions:
+  contents: write
+  actions: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply 2.1.6c
+        run: |
+          echo 'H4sIAEFSLWsC/61U227bMAx991cQLQrbXeQ4aZq1LgoM2AdsQF8LDLJFO0RsyZDkJm3Rfx99SVsk255mP5imjkjq8IjUtMZ6aKXf1JQHwfeHB7iHs7OzYH4Jy2SRrIsM/AahkFYBqgrBtSi3bnA62SDUUled5AU5On88wMY04w6XgdHIbtJgSVezAAAkuNrsYNMhKEuln4HUCrTpURVg7RAa88R2ApfzIBkyv/YbITdWoc1g0e7BmZoUeCu1a6VF7e9GiCy2lTWdVhnUpFFaUVmpiAHR4iZVWM3gvBweSC/YRiyXbC/S9CI+DiEcvWAGsvNmXJKaGunJ6Izr1Tg6W+No9FmsefVp8hOXOIFHk/1v43myLMfSWJzOVRjtucAMwvA4pMx5a+cPIbVDhqV3n+gQ/fE6Zpr0Bi1NPLRSKaaQuUpW7f6UG05JxQc1pTUNLBcTP+tUXpeSjauVurq9ZUN+vckHT5nn5XL1jpkoEzvMt+RFI932lPfzNE2B3/hwUJGb/ezvsNOYojDNwAl3Y2/sCPifyY6T4L6oOzWxblpZkH9m3pPrQ3+IY1uBTxzLfRbDiyCtcJ+BWJxIpu98r/rF2k31cM9K0nRo747qWhQbvlBcQkk1p+gl822Lz6Xlu+beQ4y6Gbr2OiGz/kYJazwLLeobGd/B2wDz5s+gq/U7jJM0qEhC1Fos0TphUXUFKtGYg7b7/3jKfKTik4vxmbPVcszQT5Wg5fEyTZvkJ3+jsCd8vjN266lB0Vozr6na+KRwLowD1+MTi1L98rj3EerC9MK+DztfihtGUAnhOKnCfogwpeCysUvJju8DjhtdYp231EYxfIHwUYf84Wk3g9OILY8qH4UfZbB8UEf/LCOOg9/AJPLnTAUAAA==' | base64 -d | gunzip > /tmp/p.py
+          python3 /tmp/p.py
+
+      - name: Commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name itsdolihemant
+          git config user.email itsdolihemant@users.noreply.github.com
+          git add -A
+          git commit -m "WorkTime Pro: OS-style card edge; 2.1.6"
+          git push
