@@ -1,0 +1,94 @@
+name: WorkTime Pro APK f
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/worktime-apk-f.yml'
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Put the shell project in place
+        run: |
+          echo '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' | base64 -d | tar xz -C .
+          find worktime-android -type f | sort
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Bundle today's page and the libraries
+        run: python3 worktime-android/tools/bundle.py
+
+      - name: Launcher icon from the 6.1.1 artwork
+        run: |
+          cd worktime-android
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p app/src/main/res/mipmap-$d
+            cp icon-192.png app/src/main/res/mipmap-$d/ic_launcher.png
+          done
+          ls -l app/src/main/res/mipmap-*/ic_launcher.png
+
+      - name: Build the test APK
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+        run: |
+          cd worktime-android
+          set -o pipefail
+          gradle --no-daemon assembleDebug --stacktrace 2>&1 | tee /tmp/build.log
+          cp app/build/outputs/apk/debug/app-debug.apk ../worktime-pro-6.1.2-test.apk
+          ls -l ../worktime-pro-6.1.2-test.apk
+
+      - name: Show the build errors
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tail -80 /tmp/build.log || true
+          gh release view verify-612 >/dev/null 2>&1 || gh release create verify-612 --prerelease --title "WorkTime Pro 6.1.2 check" --notes "Emulator check of the 6.1.2 shell."
+          cp /tmp/build.log build.log && gh release upload verify-612 build.log --clobber || true
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Open it on an emulator
+        timeout-minutes: 18
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash worktime-android/check.sh worktime-pro-6.1.2-test.apk
+
+      - name: Keep the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: worktime-612-shots
+          path: shots
+
+      - name: Publish the test shots
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view verify-612 >/dev/null 2>&1 || gh release create verify-612 --prerelease --title "WorkTime Pro 6.1.2 check" --notes "Emulator check of the 6.1.2 shell: it opens and the tool loads."
+          gh release upload verify-612 shots/* --clobber || true
+          gh release view verify-612 --json assets --jq '.assets[].name'
