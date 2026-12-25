@@ -1,0 +1,51 @@
+name: WorkTime Key Probe
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/worktime-key-probe.yml'
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Which signing secrets exist in this repository
+        env:
+          C01: ${{ secrets.WT_KEYSTORE_B64 }}
+          C02: ${{ secrets.KEYSTORE_B64 }}
+          C03: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          C04: ${{ secrets.YUGTOOLS_KEYSTORE_B64 }}
+          C05: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          C06: ${{ secrets.KEYSTORE }}
+          C07: ${{ secrets.YUGTOOLS_KEYSTORE }}
+          C08: ${{ secrets.WORKTIME_KEYSTORE_B64 }}
+          C09: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+          C10: ${{ secrets.JKS_B64 }}
+          C11: ${{ secrets.YLP_KEYSTORE_B64 }}
+          C12: ${{ secrets.YUGLIFE_KEYSTORE_B64 }}
+          C13: ${{ secrets.YUG_KEYSTORE_B64 }}
+          C14: ${{ secrets.FINANCE_KEYSTORE_B64 }}
+          C15: ${{ secrets.KEYSTORE_JKS_B64 }}
+          P01: ${{ secrets.WT_STORE_PASSWORD }}
+          P02: ${{ secrets.WT_KEY_ALIAS }}
+          P03: ${{ secrets.WT_KEY_PASSWORD }}
+          P04: ${{ secrets.KEYSTORE_PASSWORD }}
+          P05: ${{ secrets.STORE_PASSWORD }}
+          P06: ${{ secrets.KEY_ALIAS }}
+          P07: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set +x
+          for n in C01 C02 C03 C04 C05 C06 C07 C08 C09 C10 C11 C12 C13 C14 C15; do
+            v=$(eval "printf '%s' \"\${$n}\"")
+            if [ -n "$v" ]; then
+              echo "$n: present (${#v} chars)"
+            else
+              echo "$n: empty"
+            fi
+          done
+          for n in P01 P02 P03 P04 P05 P06 P07; do
+            v=$(eval "printf '%s' \"\${$n}\"")
+            if [ -n "$v" ]; then echo "$n: present"; else echo "$n: empty"; fi
+          done
