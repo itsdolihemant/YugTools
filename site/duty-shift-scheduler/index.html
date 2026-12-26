@@ -405,6 +405,7 @@ function rowFor(mon,id){
   if(r.shift===undefined) r.shift="";
   if(!Array.isArray(r.leave)) r.leave=[];
   if(!r.sun) r.sun="off";
+  if(!r.sunShift) r.sunShift="";
   return r;
 }
 function leaveDays(r){ return (r&&Array.isArray(r.leave))?r.leave:[]; }
@@ -413,18 +414,18 @@ function fullLeave(r){ return leaveDays(r).length===6; }
 function dayLabel(r,i){ if(onLeave(r,i)) return "Leave"; return r.shift?SHIFT_LABEL[r.shift]:"–"; }
 function dayClass(r,i){ if(onLeave(r,i)) return "L"; return r.shift?r.shift:"e"; }
 function normalizeRow(r){
-  if(!r) return {shift:"",leave:[],sun:"off"};
+  if(!r) return {shift:"",leave:[],sun:"off",sunShift:""};
   if(r.shift!==undefined||r.sun!==undefined){
     let shift=r.shift||"";
     let leave=Array.isArray(r.leave)?r.leave.filter(function(i){ return i>=0&&i<6; }):[];
     if(shift==="H") shift="";                                  // Half Day is gone
     if(shift==="L"){ shift=""; if(!leave.length) leave=[0,1,2,3,4,5]; }  // old whole-week leave
-    return {shift:shift, leave:leave, sun:r.sun||"off"};
+    return {shift:shift, leave:leave, sun:r.sun||"off", sunShift:r.sunShift||""};
   }
   // older builds stored one value per day (0..5) plus a Sunday OT flag
   const counts={}; let best="", n=0, leaves=[];
   for(let i=0;i<6;i++){ const v=r[i]||""; if(v==="L"){ leaves.push(i); continue; } if(v==="H") continue; if(v){ counts[v]=(counts[v]||0)+1; if(counts[v]>n){ best=v; n=counts[v]; } } }
-  return {shift:best, leave:leaves, sun:(r.sunOT?"OT":"off")};
+  return {shift:best, leave:leaves, sun:(r.sunOT?"OT":"off"), sunShift:""};
 }
 function migrateSchedules(){
   if(!S.schedules) S.schedules={};
@@ -476,9 +477,10 @@ function render(){
         DAYS.forEach(function(_,i){
           cells+='<td class="cell"><button class="s '+dayClass(r,i)+'" style="width:100%;border:0;font-family:inherit;cursor:pointer" onclick="openSheet(\''+m.id+'\')">'+dayLabel(r,i)+'</button></td>';
         });
-        const sun=r.sun==="OT"
-          ? '<td class="cell"><button class="s OT" style="width:100%;border:0;font-family:inherit;cursor:pointer" onclick="openSheet(\''+m.id+'\')">OT</button></td>'
-          : '<td class="cell"><button class="s e" style="width:100%;border:0;font-family:inherit;cursor:pointer" onclick="openSheet(\''+m.id+'\')">–</button></td>';
+        const sunKey=r.sun==="OT"?sunShiftOf(r):"";
+        const sun=r.sun!=="OT"
+          ? '<td class="cell"><button class="s e" style="width:100%;border:0;font-family:inherit;cursor:pointer" onclick="openSheet(\''+m.id+'\')">–</button></td>'
+          : '<td class="cell"><button class="s '+sunKey+'" style="width:100%;border:0;font-family:inherit;cursor:pointer" onclick="openSheet(\''+m.id+'\')">'+SHIFT_LABEL[sunKey]+'</button></td>';
         html+='<tr><td class="nm" onclick="openSheet(\''+m.id+'\')"><b>'+esc(m.name)+'</b><small>'+esc(m.role||"")+'</small></td>'+cells+sun+'<td class="tot">'+workDays(r)+'</td></tr>';
       });
       html+='</tbody></table></div>';
@@ -540,6 +542,10 @@ function renderPlanner(){
             '<span class="swlab '+(r.sun!=="OT"?"act":"")+'">Off</span>'+
             '<button class="sw '+(r.sun==="OT"?"on":"")+'" role="switch" aria-checked="'+(r.sun==="OT")+'" aria-label="Sunday overtime" onclick="setSun(\''+m.id+'\')"><i></i></button>'+
             '<span class="swlab '+(r.sun==="OT"?"act":"")+'">OT</span>'+
+            (r.sun==="OT"
+              ? '<button class="pg '+(sunShiftOf(r)==="D"?"on D":"")+'" onclick="setSunShift(\''+m.id+'\',\'D\')">Day</button>'+
+                '<button class="pg '+(sunShiftOf(r)==="N"?"on N":"")+'" onclick="setSunShift(\''+m.id+'\',\'N\')">Night</button>'
+              : '')+
           '</div>'+
         '</div>';
       });
@@ -577,6 +583,13 @@ function renderSheet(){
   h+='<div class="swrow"><span class="swlab '+(r.sun!=="OT"?"act":"")+'">Sunday off</span>'+
      '<button class="sw '+(r.sun==="OT"?"on":"")+'" role="switch" aria-checked="'+(r.sun==="OT")+'" aria-label="Sunday overtime" onclick="shSun()"><i></i></button>'+
      '<span class="swlab '+(r.sun==="OT"?"act":"")+'">Sunday OT</span></div>';
+  if(r.sun==="OT"){
+    h+='<div class="lbl" style="margin:11px 0 4px">Sunday shift</div>';
+    h+='<div class="opts">'+
+        '<button class="opt D '+(sunShiftOf(r)==="D"?"on":"")+'" onclick="shSunShift(\'D\')">Day</button>'+
+        '<button class="opt N '+(sunShiftOf(r)==="N"?"on":"")+'" onclick="shSunShift(\'N\')">Night</button>'+
+      '</div>';
+  }
   h+='<button class="btn wide" style="margin-top:8px" onclick="shClear()">Clear this week</button>';
   h+='<button class="btn pri wide" style="margin-top:8px" onclick="closeSheet()">Done</button>';
   body.innerHTML=h;
@@ -584,6 +597,7 @@ function renderSheet(){
 function shSet(v){ if(!editing.id) return; setWeek(editing.id,v); renderSheet(); }
 function shToggleLeave(i){ if(!editing.id) return; toggleLeave(editing.id,i); renderSheet(); }
 function shSun(){ if(!editing.id) return; setSun(editing.id); renderSheet(); }
+function shSunShift(v){ if(!editing.id) return; setSunShift(editing.id,v); renderSheet(); }
 function shClear(){ if(!editing.id) return; const r=rowFor(S.week,editing.id); r.shift=""; r.leave=[]; r.sun="off"; save(); render(); renderSheet(); toast("Week cleared"); }
 function setWeek(id,v){
   const r=rowFor(S.week,id);
@@ -608,8 +622,15 @@ function toggleLeave(id,i){
 function setSun(id){
   const r=rowFor(S.week,id);
   r.sun=(r.sun==="OT")?"off":"OT";
+  if(r.sun==="OT"&&!r.sunShift) r.sunShift=sunShiftOf(r);
   save(); render();
 }
+function setSunShift(id,v){
+  const r=rowFor(S.week,id);
+  r.sunShift=v; r.sun="OT";
+  save(); render();
+}
+function sunShiftOf(r){ return (r&&r.sunShift)?r.sunShift:((r&&(r.shift==="D"||r.shift==="N"))?r.shift:"D"); }
 function findMember(id){
   let found=null;
   S.departments.forEach(function(d){ d.teams.forEach(function(t){ t.members.forEach(function(m){ if(m.id===id) found=m; }); }); });
@@ -1126,3 +1147,4 @@ render();
 </script>
 </body>
 </html>
+
