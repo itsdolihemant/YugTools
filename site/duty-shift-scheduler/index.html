@@ -807,7 +807,7 @@ function exportCSV(){
     const lv=leaveDays(r);
     const wkLab=fullLeave(r)?"Leave":(r.shift?SHIFT_LABEL[r.shift]:"Unset");
     const wkCell=lv.length?(fullLeave(r)?wkLab:wkLab+" (leave: "+lv.map(function(i){ return DAYS[i]; }).join(", ")+")"):wkLab;
-    rows.push([d.name,t.name,m.name,m.role||"",wkCell,(r.sun==="OT")?"Overtime":"Off",workDays(r)]);
+    rows.push([d.name,t.name,m.name,m.role||"",wkCell,(r.sun==="OT")?SHIFT_LABEL[sunShiftOf(r)]:"Off",workDays(r)]);
   }); }); });
   const csv=rows.map(function(r){ return r.map(function(c){ const s=String(c==null?"":c); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }).join(","); }).join("\n");
   const blob=new Blob([csv],{type:"text/csv"});
@@ -820,7 +820,7 @@ function copyText(){
     const r=rowFor(mon,m.id);
     const lv=leaveDays(r);
     const wkl=fullLeave(r)?"Leave":(r.shift?SHIFT_LABEL[r.shift]:"-");
-    out+=d.name+" / "+t.name+" / "+m.name+": "+wkl+" Mon–Sat"+(lv.length&&!fullLeave(r)?" (leave "+lv.map(function(i){ return DAYS[i]; }).join(", ")+")":"")+", Sunday "+((r.sun==="OT")?"OT":"off")+"\n";
+    out+=d.name+" / "+t.name+" / "+m.name+": "+wkl+" Mon–Sat"+(lv.length&&!fullLeave(r)?" (leave "+lv.map(function(i){ return DAYS[i]; }).join(", ")+")":"")+", Sunday "+((r.sun==="OT")?SHIFT_LABEL[sunShiftOf(r)]:"off")+"\n";
   }); }); });
   if(navigator.clipboard) navigator.clipboard.writeText(out).then(function(){ toast("Copied"); },function(){ toast("Could not copy"); });
 }
@@ -1016,7 +1016,7 @@ function rosterCanvas(){
           if(key) miniPill(x,colX[2+di],ry+9,cw,key,key==="L"?"Leave":SHIFT_LABEL[key]);
           else { x.fillStyle="#98a2b3"; x.font="bold 12.5px "+EXP_FONT; x.textAlign="center"; x.fillText("—",colX[2+di]+cw/2,ry+24); x.textAlign="left"; }
         }
-        if(r.sun==="OT") miniPill(x,sunX,ry+9,sunW,"OT","Overtime");
+        if(r.sun==="OT"){ const sunK=sunShiftOf(r); miniPill(x,sunX,ry+9,sunW,sunK,SHIFT_LABEL[sunK]); }
         else if(r.shift||lv.length) miniPill(x,sunX,ry+9,sunW,"off","Off");
         else { x.fillStyle="#98a2b3"; x.font="bold 12.5px "+EXP_FONT; x.textAlign="center"; x.fillText("—",sunX+sunW/2,ry+24); x.textAlign="left"; }
         x.strokeStyle="#fdba74"; x.lineWidth=1.2;
