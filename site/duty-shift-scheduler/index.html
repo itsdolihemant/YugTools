@@ -151,6 +151,7 @@ textarea{min-height:88px}
 .sheet .opts.days{grid-template-columns:repeat(6,1fr);gap:5px}
 .sheet .opts.days .opt{padding:10px 0;font-size:10.5px;border-radius:8px;color:var(--mut);font-weight:700}
 .sheet .opts.days .opt.on{background:var(--L);border-color:var(--L);color:#fff}
+.sheet .opts.sunpick .opt:not(.on){opacity:.45}
 /* ---------- phone fit: whole week visible at 390px, no sideways scroll ---------- */
 @media (max-width:480px){
   .top{padding:12px 10px 10px}
@@ -585,7 +586,7 @@ function renderSheet(){
      '<span class="swlab '+(r.sun==="OT"?"act":"")+'">Sunday OT</span></div>';
   if(r.sun==="OT"){
     h+='<div class="lbl" style="margin:11px 0 4px">Sunday shift</div>';
-    h+='<div class="opts">'+
+    h+='<div class="opts sunpick">'+
         '<button class="opt D '+(sunShiftOf(r)==="D"?"on":"")+'" onclick="shSunShift(\'D\')">Day</button>'+
         '<button class="opt N '+(sunShiftOf(r)==="N"?"on":"")+'" onclick="shSunShift(\'N\')">Night</button>'+
       '</div>';
